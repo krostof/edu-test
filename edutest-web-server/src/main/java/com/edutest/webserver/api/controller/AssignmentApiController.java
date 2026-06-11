@@ -2,10 +2,8 @@ package com.edutest.webserver.api.controller;
 
 import com.edutest.api.AssignmentsApi;
 import com.edutest.api.model.AssignmentResponse;
-import com.edutest.api.model.ChoiceOptionRequest;
 import com.edutest.api.model.CreateAssignmentRequest;
 import com.edutest.api.model.MoveAssignmentRequest;
-import com.edutest.api.model.TestCaseRequest;
 import com.edutest.api.model.UpdateAssignmentRequest;
 import com.edutest.domain.assignment.Assignment;
 import com.edutest.domain.assignment.coding.CodingAssignment;
@@ -19,7 +17,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -49,13 +46,13 @@ public class AssignmentApiController implements AssignmentsApi {
 
         Assignment created = switch (request.getType().name().toUpperCase()) {
             case "SINGLE_CHOICE" -> {
-                List<ChoiceOption> options = mapChoiceOptions(request.getOptions());
+                List<ChoiceOption> options = assignmentMapper.toChoiceOptions(request.getOptions());
                 yield assignmentService.createSingleChoiceAssignment(
                         testId, request.getTitle(), request.getDescription(),
                         request.getPoints(), options);
             }
             case "MULTIPLE_CHOICE" -> {
-                List<ChoiceOption> options = mapChoiceOptions(request.getOptions());
+                List<ChoiceOption> options = assignmentMapper.toChoiceOptions(request.getOptions());
                 yield assignmentService.createMultipleChoiceAssignment(
                         testId, request.getTitle(), request.getDescription(),
                         request.getPoints(), options,
@@ -68,7 +65,7 @@ public class AssignmentApiController implements AssignmentsApi {
                     request.getPoints(), request.getMaxLength(), request.getMinLength(),
                     false);
             case "CODING" -> {
-                List<TestCase> testCases = mapTestCases(request.getTestCases());
+                List<TestCase> testCases = assignmentMapper.toTestCases(request.getTestCases());
                 yield assignmentService.createCodingAssignment(
                         testId, request.getTitle(), request.getDescription(),
                         request.getPoints(), request.getTimeLimitMs(), request.getMemoryLimitMb(),
@@ -94,7 +91,7 @@ public class AssignmentApiController implements AssignmentsApi {
         Assignment existing = assignmentService.findById(assignmentId);
         Assignment updated;
         if (existing instanceof CodingAssignment) {
-            List<TestCase> testCases = request.getTestCases() != null ? mapTestCases(request.getTestCases()) : null;
+            List<TestCase> testCases = request.getTestCases() != null ? assignmentMapper.toTestCases(request.getTestCases()) : null;
             updated = assignmentService.updateCodingAssignment(
                     assignmentId,
                     request.getTitle(), request.getDescription(), request.getPoints(),
@@ -127,27 +124,5 @@ public class AssignmentApiController implements AssignmentsApi {
         log.info("Duplicating assignment id={}", assignmentId);
         Assignment duplicate = assignmentService.duplicateAssignment(assignmentId);
         return ResponseEntity.status(201).body(assignmentMapper.toApiResponse(duplicate));
-    }
-
-    private List<ChoiceOption> mapChoiceOptions(List<ChoiceOptionRequest> dtos) {
-        if (dtos == null) return Collections.emptyList();
-        List<ChoiceOption> options = new java.util.ArrayList<>();
-        for (int i = 0; i < dtos.size(); i++) {
-            ChoiceOptionRequest dto = dtos.get(i);
-            ChoiceOption option = assignmentMapper.toChoiceOption(dto);
-            // Set orderNumber based on index if not provided
-            if (option.getOrderNumber() == null) {
-                option = option.withOrderNumber(i + 1);
-            }
-            options.add(option);
-        }
-        return options;
-    }
-
-    private List<TestCase> mapTestCases(List<TestCaseRequest> dtos) {
-        if (dtos == null) return Collections.emptyList();
-        return dtos.stream()
-                .map(assignmentMapper::toTestCase)
-                .collect(Collectors.toList());
     }
 }

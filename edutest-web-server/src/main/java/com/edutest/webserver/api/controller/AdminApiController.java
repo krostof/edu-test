@@ -99,14 +99,9 @@ public class AdminApiController implements AdminApi {
         log.info("Batch deactivating {} users", batchUserIdsRequest.getUserIds().size());
         BatchOperationResult result = userManagementService.batchDeactivateUsers(batchUserIdsRequest.getUserIds());
 
-        BatchOperationResponse response = new BatchOperationResponse();
-        response.setSuccessCount(result.getSuccessCount());
-        response.setFailedCount(result.getFailedCount());
-        response.setErrors(result.getErrors());
-
         log.info("Batch deactivation completed: {} succeeded, {} failed",
                  result.getSuccessCount(), result.getFailedCount());
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(toBatchResponse(result));
     }
 
     @Override
@@ -114,13 +109,16 @@ public class AdminApiController implements AdminApi {
         log.info("Batch deleting {} users", batchUserIdsRequest.getUserIds().size());
         BatchOperationResult result = userManagementService.batchDeleteUsers(batchUserIdsRequest.getUserIds());
 
+        log.info("Batch deletion completed: {} succeeded, {} failed",
+                 result.getSuccessCount(), result.getFailedCount());
+        return ResponseEntity.ok(toBatchResponse(result));
+    }
+
+    private BatchOperationResponse toBatchResponse(BatchOperationResult result) {
         BatchOperationResponse response = new BatchOperationResponse();
         response.setSuccessCount(result.getSuccessCount());
         response.setFailedCount(result.getFailedCount());
         response.setErrors(result.getErrors());
-
-        log.info("Batch deletion completed: {} succeeded, {} failed",
-                 result.getSuccessCount(), result.getFailedCount());
-        return ResponseEntity.ok(response);
+        return response;
     }
 }

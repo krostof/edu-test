@@ -55,6 +55,17 @@ public class UserMapper {
         };
     }
 
+    public UserProfile toUserProfile(User user) {
+        UserProfile profile = new UserProfile();
+        profile.setId(user.getId());
+        profile.setUsername(user.getUsername());
+        profile.setEmail(user.getEmail());
+        profile.setFirstName(user.getFirstName());
+        profile.setLastName(user.getLastName());
+        profile.setIsActive(user.getIsActive());
+        return profile;
+    }
+
     public UserProfile toUserProfile(UserEntity entity) {
         UserProfile userProfile = new UserProfile();
         userProfile.setId(entity.getId());

@@ -23,6 +23,8 @@ import com.edutest.persistance.entity.assigment.singlechoice.SingleChoiceAssignm
 import com.edutest.persistance.entity.test.TestEntity;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -78,6 +80,28 @@ public class AssignmentMapper {
                 .orderNumber(dto.getOrderNumber())
                 .explanation(dto.getExplanation())
                 .build();
+    }
+
+    public List<ChoiceOption> toChoiceOptions(List<ChoiceOptionRequest> dtos) {
+        if (dtos == null) {
+            return Collections.emptyList();
+        }
+        List<ChoiceOption> options = new ArrayList<>();
+        for (int i = 0; i < dtos.size(); i++) {
+            ChoiceOption option = toChoiceOption(dtos.get(i));
+            if (option.getOrderNumber() == null) {
+                option = option.withOrderNumber(i + 1);
+            }
+            options.add(option);
+        }
+        return options;
+    }
+
+    public List<TestCase> toTestCases(List<TestCaseRequest> dtos) {
+        if (dtos == null) {
+            return Collections.emptyList();
+        }
+        return dtos.stream().map(this::toTestCase).collect(Collectors.toList());
     }
 
     /**
