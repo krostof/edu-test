@@ -1,5 +1,6 @@
 package com.edutest.service.userservice;
 
+import com.edutest.api.model.UserProfile;
 import com.edutest.domain.user.User;
 import com.edutest.domain.user.UserRole;
 import com.edutest.persistance.entity.group.StudentGroupEntity;
@@ -542,10 +543,10 @@ class UserServiceTest {
             when(userRepository.findById(1L)).thenReturn(Optional.of(teacherEntity));
             when(userRepository.existsByEmail("newemail@test.com")).thenReturn(false);
             when(userRepository.save(any(UserEntity.class))).thenReturn(teacherEntity);
-            when(userMapper.toUser(teacherEntity)).thenReturn(teacherUser);
+            when(userMapper.toUserProfile(teacherEntity)).thenReturn(new UserProfile());
 
             // When
-            User result = userService.updateUserProfile(1L, "NewFirst", "NewLast", "newemail@test.com");
+            UserProfile result = userService.updateUserProfile(1L, "NewFirst", "NewLast", "newemail@test.com");
 
             // Then
             assertThat(result).isNotNull();
@@ -571,7 +572,7 @@ class UserServiceTest {
             // Given
             when(userRepository.findById(1L)).thenReturn(Optional.of(teacherEntity));
             when(userRepository.save(any(UserEntity.class))).thenReturn(teacherEntity);
-            when(userMapper.toUser(teacherEntity)).thenReturn(teacherUser);
+            when(userMapper.toUserProfile(teacherEntity)).thenReturn(new UserProfile());
 
             // When
             userService.updateUserProfile(1L, "NewFirst", null, "teacher@test.com");

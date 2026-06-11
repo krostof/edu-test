@@ -1,5 +1,6 @@
 package com.edutest.service.userservice;
 
+import com.edutest.api.model.UserProfile;
 import com.edutest.domain.user.User;
 import com.edutest.domain.user.UserRole;
 import com.edutest.domain.group.StudentGroup;
@@ -137,7 +138,7 @@ public class UserService {
         log.info("Password changed successfully for userId={}", userId);
     }
 
-    public User updateUserProfile(Long userId, String firstName, String lastName, String email) {
+    public UserProfile updateUserProfile(Long userId, String firstName, String lastName, String email) {
         log.info("Updating profile for userId={}", userId);
 
         UserEntity user = userRepository.findById(userId)
@@ -161,7 +162,7 @@ public class UserService {
         UserEntity saved = userRepository.save(user);
         log.info("Profile updated for userId={}", userId);
 
-        return userMapper.toUser(saved);
+        return userMapper.toUserProfile(saved);
     }
 
     // Integration with Test/Assignment Logic

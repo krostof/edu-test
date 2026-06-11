@@ -2143,6 +2143,7 @@ components:
         email:
           type: string
           format: email
+          minLength: 1
           maxLength: 100
         password:
           type: string
@@ -2150,9 +2151,11 @@ components:
           maxLength: 100
         firstName:
           type: string
+          minLength: 1
           maxLength: 50
         lastName:
           type: string
+          minLength: 1
           maxLength: 50
         role:
           $ref: '#/components/schemas/UserRole'
@@ -2176,6 +2179,7 @@ components:
         email:
           type: string
           format: email
+          minLength: 1
           maxLength: 100
 
     ResetPasswordRequest:
