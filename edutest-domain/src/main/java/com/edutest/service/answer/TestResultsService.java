@@ -12,6 +12,7 @@ import com.edutest.persistance.entity.assigment.singlechoice.SingleChoiceAnswerE
 import com.edutest.persistance.entity.code.CodeSubmissionEntity;
 import com.edutest.persistance.entity.test.TestAttemptEntity;
 import com.edutest.persistance.repository.*;
+import com.edutest.service.attempt.AttemptAccessValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -29,19 +30,14 @@ public class TestResultsService {
     private final AssignmentJpaRepository assignmentRepository;
     private final AssignmentAnswerJpaRepository answerRepository;
     private final CodeSubmissionJpaRepository codeSubmissionRepository;
+    private final AttemptAccessValidator attemptAccessValidator;
 
     @Transactional(readOnly = true)
     public TestResultResponseDto getTestResults(Long testId, Long attemptId, Long studentId) {
         TestAttemptEntity attempt = testAttemptRepository.findByIdWithTestAndStudent(attemptId)
                 .orElseThrow(() -> new IllegalArgumentException("Test attempt not found"));
 
-        if (!attempt.getTestEntity().getId().equals(testId)) {
-            throw new IllegalArgumentException("Test attempt does not belong to this test");
-        }
-
-        if (!attempt.getStudent().getId().equals(studentId)) {
-            throw new AccessDeniedException("You do not have access to this test attempt");
-        }
+        attemptAccessValidator.validateOwnership(attempt, testId, studentId);
 
         if (!attempt.isFinished()) {
             throw new AccessDeniedException("Test results are not available until the test is completed");

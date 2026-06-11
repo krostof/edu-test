@@ -48,9 +48,9 @@ public class CodingAssignment extends Assignment {
 
     @Override
     public Float calculateScore(String answer) {
-        ValidationResult validation = validateAnswer(answer);
-        validation.hasError();
-        return 0.0f;
+        throw new UnsupportedOperationException(
+                "Coding assignments are scored from test execution results; "
+                        + "use CodingAssignmentScoringService.calculateScoreFromTestResults()");
     }
 
     @Override

@@ -39,7 +39,7 @@ public class OpenQuestionAnswerEntity extends AssignmentAnswerEntity {
 
     @Override
     public float calculateScore() {
-        OpenQuestionAssignmentEntityEntity assignment = (OpenQuestionAssignmentEntityEntity) getAssignmentEntity();
+        OpenQuestionAssignmentEntity assignment = (OpenQuestionAssignmentEntity) getAssignmentEntity();
         return assignment.calculateScore(answerText);
     }
 
@@ -53,7 +53,7 @@ public class OpenQuestionAnswerEntity extends AssignmentAnswerEntity {
     }
 
     public boolean meetsMinimumLength() {
-        OpenQuestionAssignmentEntityEntity assignment = (OpenQuestionAssignmentEntityEntity) getAssignmentEntity();
+        OpenQuestionAssignmentEntity assignment = (OpenQuestionAssignmentEntity) getAssignmentEntity();
         Integer minLength = assignment.getMinLength();
 
         if (minLength == null) {
@@ -64,7 +64,7 @@ public class OpenQuestionAnswerEntity extends AssignmentAnswerEntity {
     }
 
     public boolean exceedsMaximumLength() {
-        OpenQuestionAssignmentEntityEntity assignment = (OpenQuestionAssignmentEntityEntity) getAssignmentEntity();
+        OpenQuestionAssignmentEntity assignment = (OpenQuestionAssignmentEntity) getAssignmentEntity();
         Integer maxLength = assignment.getMaxLength();
 
         if (maxLength == null) {
@@ -79,7 +79,7 @@ public class OpenQuestionAnswerEntity extends AssignmentAnswerEntity {
     }
 
     public String getLengthStatus() {
-        OpenQuestionAssignmentEntityEntity assignment = (OpenQuestionAssignmentEntityEntity) getAssignmentEntity();
+        OpenQuestionAssignmentEntity assignment = (OpenQuestionAssignmentEntity) getAssignmentEntity();
 
         if (isEmpty()) {
             return "No answer provided";
@@ -97,7 +97,7 @@ public class OpenQuestionAnswerEntity extends AssignmentAnswerEntity {
     }
 
     public int getRemainingCharacters() {
-        OpenQuestionAssignmentEntityEntity assignment = (OpenQuestionAssignmentEntityEntity) getAssignmentEntity();
+        OpenQuestionAssignmentEntity assignment = (OpenQuestionAssignmentEntity) getAssignmentEntity();
         Integer maxLength = assignment.getMaxLength();
 
         if (maxLength == null) {
@@ -109,7 +109,7 @@ public class OpenQuestionAnswerEntity extends AssignmentAnswerEntity {
     }
 
     public int getRequiredCharacters() {
-        OpenQuestionAssignmentEntityEntity assignment = (OpenQuestionAssignmentEntityEntity) getAssignmentEntity();
+        OpenQuestionAssignmentEntity assignment = (OpenQuestionAssignmentEntity) getAssignmentEntity();
         Integer minLength = assignment.getMinLength();
 
         if (minLength == null) {
@@ -121,7 +121,7 @@ public class OpenQuestionAnswerEntity extends AssignmentAnswerEntity {
     }
 
     public float getCompletionPercentage() {
-        OpenQuestionAssignmentEntityEntity assignment = (OpenQuestionAssignmentEntityEntity) getAssignmentEntity();
+        OpenQuestionAssignmentEntity assignment = (OpenQuestionAssignmentEntity) getAssignmentEntity();
         Integer minLength = assignment.getMinLength();
 
         if (minLength == null || minLength == 0) {

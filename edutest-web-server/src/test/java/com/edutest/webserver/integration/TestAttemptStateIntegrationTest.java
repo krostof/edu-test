@@ -1,6 +1,6 @@
 package com.edutest.webserver.integration;
 
-import com.edutest.persistance.entity.assigment.singlechoice.SingleChoiceAssignmentEntityEntity;
+import com.edutest.persistance.entity.assigment.singlechoice.SingleChoiceAssignmentEntity;
 import com.edutest.persistance.entity.assigment.common.ChoiceOptionEntity;
 import com.edutest.persistance.entity.group.StudentGroupEntity;
 import com.edutest.persistance.entity.test.TestAttemptEntity;
@@ -39,7 +39,7 @@ class TestAttemptStateIntegrationTest extends BaseIntegrationTest {
     
     private TestEntity testEntity;
     private StudentGroupEntity studentGroup;
-    private List<SingleChoiceAssignmentEntityEntity> assignments;
+    private List<SingleChoiceAssignmentEntity> assignments;
     private String studentToken;
 
     @BeforeEach
@@ -76,7 +76,7 @@ class TestAttemptStateIntegrationTest extends BaseIntegrationTest {
         // Create assignments with options
         assignments = new ArrayList<>();
         for (int i = 1; i <= 3; i++) {
-            SingleChoiceAssignmentEntityEntity assignment = new SingleChoiceAssignmentEntityEntity();
+            SingleChoiceAssignmentEntity assignment = new SingleChoiceAssignmentEntity();
             assignment.setTitle("Question " + i);
             assignment.setDescription("Description for question " + i);
             assignment.setOrderNumber(i);

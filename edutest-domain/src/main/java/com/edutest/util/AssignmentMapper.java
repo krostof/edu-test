@@ -13,15 +13,13 @@ import com.edutest.domain.assignment.common.ChoiceOption;
 import com.edutest.domain.assignment.multiplechoice.MultipleChoiceAssignment;
 import com.edutest.domain.assignment.openquestion.OpenQuestionAssignment;
 import com.edutest.domain.assignment.singlechoice.SingleChoiceAssignment;
-import com.edutest.dto.ChoiceOptionDto;
-import com.edutest.dto.TestCaseDto;
 import com.edutest.persistance.entity.assigment.AssignmentEntity;
 import com.edutest.persistance.entity.assigment.coding.CodingAssignmentEntity;
 import com.edutest.persistance.entity.assigment.coding.TestCaseEntity;
 import com.edutest.persistance.entity.assigment.common.ChoiceOptionEntity;
 import com.edutest.persistance.entity.assigment.multiplechoice.MultipleChoiceAssignmentEntity;
-import com.edutest.persistance.entity.assigment.openquestion.OpenQuestionAssignmentEntityEntity;
-import com.edutest.persistance.entity.assigment.singlechoice.SingleChoiceAssignmentEntityEntity;
+import com.edutest.persistance.entity.assigment.openquestion.OpenQuestionAssignmentEntity;
+import com.edutest.persistance.entity.assigment.singlechoice.SingleChoiceAssignmentEntity;
 import com.edutest.persistance.entity.test.TestEntity;
 import org.springframework.stereotype.Component;
 
@@ -126,50 +124,6 @@ public class AssignmentMapper {
         return resp;
     }
 
-    // =====================================================
-    // Legacy methods using internal DTOs (for backwards compatibility)
-    // =====================================================
-
-    /**
-     * @deprecated Use toApiResponse instead
-     */
-    @Deprecated
-    public com.edutest.dto.AssignmentResponse toResponse(com.edutest.domain.assignment.Assignment assignment) {
-        com.edutest.dto.AssignmentResponse resp = new com.edutest.dto.AssignmentResponse();
-        resp.setId(assignment.getId());
-        resp.setType(assignment.getType().name());
-        resp.setTitle(assignment.getTitle());
-        resp.setDescription(assignment.getDescription());
-        resp.setOrderNumber(assignment.getOrderNumber());
-        resp.setPoints(assignment.getPoints());
-        resp.setIsAttachmentAllowed(assignment.getIsAttachmentAllowed());
-
-        if (assignment instanceof SingleChoiceAssignment sc) {
-            resp.setOptions(mapOptions(sc.getOptions()));
-            resp.setRandomizeOptions(sc.isRandomizeOptions());
-        } else if (assignment instanceof MultipleChoiceAssignment mc) {
-            resp.setOptions(mapOptions(mc.getOptions()));
-            resp.setRandomizeOptions(mc.isRandomizeOptions());
-            resp.setPartialScoring(mc.isPartialScoring());
-            resp.setPenaltyForWrong(mc.isPenaltyForWrong());
-        } else if (assignment instanceof OpenQuestionAssignment oq) {
-            resp.setMinLength(oq.getMinLength());
-            resp.setMaxLength(oq.getMaxLength());
-            resp.setSampleAnswer(oq.getSampleAnswer());
-            resp.setGradingRubric(oq.getGradingRubric());
-            resp.setAllowHtml(oq.getAllowHtml());
-        } else if (assignment instanceof CodingAssignment ca) {
-            resp.setTimeLimitMs(ca.getTimeLimitMs());
-            resp.setMemoryLimitMb(ca.getMemoryLimitMb());
-            resp.setAllowedLanguages(ca.getAllowedLanguages());
-            resp.setStarterCode(ca.getStarterCode());
-            resp.setSolutionTemplate(ca.getSolutionTemplate());
-            resp.setTestCases(mapTestCases(ca.getTestCases()));
-        }
-
-        return resp;
-    }
-
     public Assignment toApiAssignment(com.edutest.domain.assignment.Assignment assignment) {
         Assignment api = new Assignment();
         api.setId(assignment.getId());
@@ -181,64 +135,6 @@ public class AssignmentMapper {
             api.setPoints(assignment.getPoints().intValue());
         }
         return api;
-    }
-
-    /**
-     * @deprecated Use toChoiceOption(ChoiceOptionRequest) instead
-     */
-    @Deprecated
-    public ChoiceOption toChoiceOption(ChoiceOptionDto dto) {
-        return ChoiceOption.builder()
-                .optionText(dto.getOptionText())
-                .correct(dto.isCorrect())
-                .orderNumber(dto.getOrderNumber())
-                .explanation(dto.getExplanation())
-                .build();
-    }
-
-    /**
-     * @deprecated Use toTestCase(TestCaseRequest) instead
-     */
-    @Deprecated
-    public TestCase toTestCase(TestCaseDto dto) {
-        return TestCase.builder()
-                .inputData(dto.getInputData())
-                .expectedOutput(dto.getExpectedOutput())
-                .isPublic(dto.getIsPublic() != null ? dto.getIsPublic() : false)
-                .description(dto.getDescription())
-                .weight(dto.getWeight() != null ? dto.getWeight().floatValue() : 1f)
-                .build();
-    }
-
-    private List<ChoiceOptionDto> mapOptions(List<ChoiceOption> options) {
-        if (options == null) return null;
-        return options.stream().map(this::toChoiceOptionDto).collect(Collectors.toList());
-    }
-
-    private ChoiceOptionDto toChoiceOptionDto(ChoiceOption option) {
-        ChoiceOptionDto dto = new ChoiceOptionDto();
-        dto.setId(option.getId());
-        dto.setOptionText(option.getOptionText());
-        dto.setCorrect(option.isCorrect());
-        dto.setOrderNumber(option.getOrderNumber());
-        dto.setExplanation(option.getExplanation());
-        return dto;
-    }
-
-    private List<TestCaseDto> mapTestCases(List<TestCase> testCases) {
-        if (testCases == null) return null;
-        return testCases.stream().map(this::toTestCaseDto).collect(Collectors.toList());
-    }
-
-    private TestCaseDto toTestCaseDto(TestCase tc) {
-        TestCaseDto dto = new TestCaseDto();
-        dto.setId(tc.getId());
-        dto.setInputData(tc.getInputData());
-        dto.setExpectedOutput(tc.getExpectedOutput());
-        dto.setIsPublic(tc.getIsPublic());
-        dto.setDescription(tc.getDescription());
-        dto.setWeight(tc.getWeight() != null ? tc.getWeight().intValue() : null);
-        return dto;
     }
 
     // =====================================================
@@ -267,9 +163,9 @@ public class AssignmentMapper {
         initializeLazyCollections(entity);
 
         return switch (entity) {
-            case SingleChoiceAssignmentEntityEntity single -> mapSingleChoiceToDomain(single);
+            case SingleChoiceAssignmentEntity single -> mapSingleChoiceToDomain(single);
             case MultipleChoiceAssignmentEntity multiple -> mapMultipleChoiceToDomain(multiple);
-            case OpenQuestionAssignmentEntityEntity open -> mapOpenQuestionToDomain(open);
+            case OpenQuestionAssignmentEntity open -> mapOpenQuestionToDomain(open);
             case CodingAssignmentEntity coding -> mapCodingToDomain(coding);
             default -> throw new IllegalArgumentException("Unknown entity type: " + entity.getClass().getName());
         };
@@ -277,15 +173,15 @@ public class AssignmentMapper {
 
     public Class<? extends AssignmentEntity> entityClassFor(AssignmentType type) {
         return switch (type) {
-            case SINGLE_CHOICE -> SingleChoiceAssignmentEntityEntity.class;
+            case SINGLE_CHOICE -> SingleChoiceAssignmentEntity.class;
             case MULTIPLE_CHOICE -> MultipleChoiceAssignmentEntity.class;
-            case OPEN_QUESTION -> OpenQuestionAssignmentEntityEntity.class;
+            case OPEN_QUESTION -> OpenQuestionAssignmentEntity.class;
             case CODING -> CodingAssignmentEntity.class;
         };
     }
 
     private void initializeLazyCollections(AssignmentEntity entity) {
-        if (entity instanceof SingleChoiceAssignmentEntityEntity single) {
+        if (entity instanceof SingleChoiceAssignmentEntity single) {
             single.getOptions().size();
         } else if (entity instanceof MultipleChoiceAssignmentEntity multiple) {
             multiple.getOptions().size();
@@ -294,8 +190,8 @@ public class AssignmentMapper {
         }
     }
 
-    private SingleChoiceAssignmentEntityEntity mapSingleChoiceToEntity(SingleChoiceAssignment domain, TestEntity testEntity) {
-        SingleChoiceAssignmentEntityEntity entity = new SingleChoiceAssignmentEntityEntity();
+    private SingleChoiceAssignmentEntity mapSingleChoiceToEntity(SingleChoiceAssignment domain, TestEntity testEntity) {
+        SingleChoiceAssignmentEntity entity = new SingleChoiceAssignmentEntity();
         entity.setRandomizeOptions(domain.isRandomizeOptions());
 
         mapCommonFields(domain, entity, testEntity);
@@ -328,8 +224,8 @@ public class AssignmentMapper {
         return entity;
     }
 
-    private OpenQuestionAssignmentEntityEntity mapOpenQuestionToEntity(OpenQuestionAssignment domain, TestEntity testEntity) {
-        OpenQuestionAssignmentEntityEntity entity = new OpenQuestionAssignmentEntityEntity();
+    private OpenQuestionAssignmentEntity mapOpenQuestionToEntity(OpenQuestionAssignment domain, TestEntity testEntity) {
+        OpenQuestionAssignmentEntity entity = new OpenQuestionAssignmentEntity();
         entity.setMaxLength(domain.getMaxLength());
         entity.setMinLength(domain.getMinLength());
         entity.setSampleAnswer(domain.getSampleAnswer());
@@ -407,7 +303,7 @@ public class AssignmentMapper {
         return entity;
     }
 
-    private SingleChoiceAssignment mapSingleChoiceToDomain(SingleChoiceAssignmentEntityEntity entity) {
+    private SingleChoiceAssignment mapSingleChoiceToDomain(SingleChoiceAssignmentEntity entity) {
         List<ChoiceOption> options = entity.getOptions() != null
                 ? entity.getOptions().stream()
                         .map(this::mapChoiceOptionToDomain)
@@ -452,7 +348,7 @@ public class AssignmentMapper {
                 .build();
     }
 
-    private OpenQuestionAssignment mapOpenQuestionToDomain(OpenQuestionAssignmentEntityEntity entity) {
+    private OpenQuestionAssignment mapOpenQuestionToDomain(OpenQuestionAssignmentEntity entity) {
         return OpenQuestionAssignment.builder()
                 .id(entity.getId())
                 .testId(entity.getTestEntity() != null ? entity.getTestEntity().getId() : null)

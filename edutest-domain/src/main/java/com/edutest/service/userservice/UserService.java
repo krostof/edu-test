@@ -18,7 +18,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -165,14 +164,6 @@ public class UserService {
         return userMapper.toUser(saved);
     }
 
-    @Transactional(readOnly = true)
-    public List<String> getUserActivityHistory(Long userId, LocalDateTime from, LocalDateTime to) {
-        // Activity history would require audit logging infrastructure
-        // For now, return empty list
-        log.warn("getUserActivityHistory not implemented - requires audit logging infrastructure");
-        return List.of();
-    }
-
     // Integration with Test/Assignment Logic
 
     @Transactional(readOnly = true)
@@ -294,14 +285,6 @@ public class UserService {
     public long countUsersByRole(UserRole role) {
         UserEntityRole entityRole = toEntityRole(role);
         return userRepository.findByRole(entityRole, Pageable.unpaged()).getTotalElements();
-    }
-
-    @Transactional(readOnly = true)
-    public LocalDateTime getLastLoginTime(Long userId) {
-        // Last login tracking would require additional field/table
-        // For now, return null to indicate not tracked
-        log.warn("getLastLoginTime not implemented - requires last login tracking");
-        return null;
     }
 
     // Helper Methods

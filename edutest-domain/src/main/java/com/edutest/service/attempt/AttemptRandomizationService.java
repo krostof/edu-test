@@ -2,7 +2,7 @@ package com.edutest.service.attempt;
 
 import com.edutest.persistance.entity.assigment.AssignmentEntity;
 import com.edutest.persistance.entity.assigment.multiplechoice.MultipleChoiceAssignmentEntity;
-import com.edutest.persistance.entity.assigment.singlechoice.SingleChoiceAssignmentEntityEntity;
+import com.edutest.persistance.entity.assigment.singlechoice.SingleChoiceAssignmentEntity;
 import com.edutest.persistance.entity.test.TestAttemptEntity;
 import com.edutest.persistance.entity.test.TestEntity;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -45,7 +45,7 @@ public class AttemptRandomizationService {
         // Randomize options for choice assignments if enabled
         Map<Long, List<Long>> optionsOrderMap = new HashMap<>();
         for (AssignmentEntity assignment : assignments) {
-            if (assignment instanceof SingleChoiceAssignmentEntityEntity singleChoice) {
+            if (assignment instanceof SingleChoiceAssignmentEntity singleChoice) {
                 if (Boolean.TRUE.equals(singleChoice.getRandomizeOptions())) {
                     List<Long> optionIds = singleChoice.getOptions().stream()
                             .map(o -> o.getId())

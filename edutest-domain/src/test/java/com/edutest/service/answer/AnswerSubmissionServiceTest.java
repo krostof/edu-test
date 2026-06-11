@@ -5,11 +5,12 @@ import com.edutest.dto.SubmitAnswerRequestDto;
 import com.edutest.persistance.entity.assigment.AssignmentType;
 import com.edutest.persistance.entity.assigment.common.ChoiceOptionEntity;
 import com.edutest.persistance.entity.assigment.singlechoice.SingleChoiceAnswerEntity;
-import com.edutest.persistance.entity.assigment.singlechoice.SingleChoiceAssignmentEntityEntity;
+import com.edutest.persistance.entity.assigment.singlechoice.SingleChoiceAssignmentEntity;
 import com.edutest.persistance.entity.test.TestAttemptEntity;
 import com.edutest.persistance.entity.test.TestEntity;
 import com.edutest.persistance.entity.user.UserEntity;
 import com.edutest.persistance.repository.*;
+import com.edutest.service.attempt.AttemptAccessValidator;
 import com.edutest.service.attempt.AttemptRandomizationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -18,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -56,13 +58,16 @@ class AnswerSubmissionServiceTest {
     @Mock
     private AttemptRandomizationService randomizationService;
 
+    @Spy
+    private AttemptAccessValidator attemptAccessValidator = new AttemptAccessValidator();
+
     @InjectMocks
     private AnswerSubmissionService answerSubmissionService;
 
     private TestEntity testEntity;
     private TestAttemptEntity attemptEntity;
     private UserEntity studentEntity;
-    private SingleChoiceAssignmentEntityEntity assignmentEntity;
+    private SingleChoiceAssignmentEntity assignmentEntity;
     private ChoiceOptionEntity optionEntity;
 
     @BeforeEach
@@ -83,7 +88,7 @@ class AnswerSubmissionServiceTest {
         attemptEntity.setStartedAt(LocalDateTime.now());
         attemptEntity.setFinishedAt(null);
 
-        assignmentEntity = new SingleChoiceAssignmentEntityEntity();
+        assignmentEntity = new SingleChoiceAssignmentEntity();
         assignmentEntity.setId(5L);
         assignmentEntity.setTestEntity(testEntity);
         assignmentEntity.setTitle("Question 1");

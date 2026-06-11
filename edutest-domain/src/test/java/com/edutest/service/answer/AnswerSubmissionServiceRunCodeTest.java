@@ -5,7 +5,7 @@ import com.edutest.dto.RunStatusDto;
 import com.edutest.persistance.entity.assigment.AssignmentEntity;
 import com.edutest.persistance.entity.assigment.AssignmentType;
 import com.edutest.persistance.entity.assigment.coding.CodingAssignmentEntity;
-import com.edutest.persistance.entity.assigment.openquestion.OpenQuestionAssignmentEntityEntity;
+import com.edutest.persistance.entity.assigment.openquestion.OpenQuestionAssignmentEntity;
 import com.edutest.persistance.entity.code.CodeSubmissionEntity;
 import com.edutest.persistance.entity.test.TestAttemptEntity;
 import com.edutest.persistance.entity.test.TestEntity;
@@ -16,6 +16,7 @@ import com.edutest.persistance.repository.ChoiceOptionJpaRepository;
 import com.edutest.persistance.repository.CodeSubmissionJpaRepository;
 import com.edutest.persistance.repository.TestAttemptJpaRepository;
 import com.edutest.persistance.repository.UserRepository;
+import com.edutest.service.attempt.AttemptAccessValidator;
 import com.edutest.service.attempt.AttemptRandomizationService;
 import com.edutest.service.codeexecution.AsyncCodeRunService;
 import com.edutest.service.codeexecution.CodeExecutionService;
@@ -78,7 +79,7 @@ class AnswerSubmissionServiceRunCodeTest {
         // Re-instantiate with the real registry (Mockito's @InjectMocks fills the rest with mocks)
         service = new AnswerSubmissionService(
                 testAttemptRepository, assignmentRepository, answerRepository, codeSubmissionRepository,
-                choiceOptionRepository, userRepository, randomizationService,
+                choiceOptionRepository, userRepository, randomizationService, new AttemptAccessValidator(),
                 codeExecutionService, asyncCodeRunService, registry);
 
         testEntity = new TestEntity();
@@ -177,7 +178,7 @@ class AnswerSubmissionServiceRunCodeTest {
         @Test
         @DisplayName("Throws when assignment is not CODING type")
         void nonCodingAssignment() {
-            OpenQuestionAssignmentEntityEntity openAssignment = new OpenQuestionAssignmentEntityEntity();
+            OpenQuestionAssignmentEntity openAssignment = new OpenQuestionAssignmentEntity();
             openAssignment.setId(5L);
             openAssignment.setTestEntity(testEntity);
             when(testAttemptRepository.findByIdAndTestId(10L, 1L)).thenReturn(Optional.of(attempt));
@@ -272,7 +273,7 @@ class AnswerSubmissionServiceRunCodeTest {
         @Test
         @DisplayName("Throws when assignment is not CODING")
         void nonCoding() {
-            OpenQuestionAssignmentEntityEntity openAssignment = new OpenQuestionAssignmentEntityEntity();
+            OpenQuestionAssignmentEntity openAssignment = new OpenQuestionAssignmentEntity();
             openAssignment.setId(5L);
             openAssignment.setTestEntity(testEntity);
             when(testAttemptRepository.findByIdAndTestId(10L, 1L)).thenReturn(Optional.of(attempt));

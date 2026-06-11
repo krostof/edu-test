@@ -13,9 +13,9 @@ import com.edutest.persistance.entity.assigment.common.ChoiceOptionEntity;
 import com.edutest.persistance.entity.assigment.multiplechoice.MultipleChoiceAnswerEntity;
 import com.edutest.persistance.entity.assigment.multiplechoice.MultipleChoiceAssignmentEntity;
 import com.edutest.persistance.entity.assigment.openquestion.OpenQuestionAnswerEntity;
-import com.edutest.persistance.entity.assigment.openquestion.OpenQuestionAssignmentEntityEntity;
+import com.edutest.persistance.entity.assigment.openquestion.OpenQuestionAssignmentEntity;
 import com.edutest.persistance.entity.assigment.singlechoice.SingleChoiceAnswerEntity;
-import com.edutest.persistance.entity.assigment.singlechoice.SingleChoiceAssignmentEntityEntity;
+import com.edutest.persistance.entity.assigment.singlechoice.SingleChoiceAssignmentEntity;
 import com.edutest.persistance.entity.code.CodeSubmissionEntity;
 import com.edutest.persistance.entity.test.TestAttemptEntity;
 import com.edutest.persistance.entity.user.UserEntity;
@@ -199,7 +199,7 @@ public class ManualGradingService {
             switch (assignment.getType()) {
                 case SINGLE_CHOICE -> {
                     SingleChoiceAnswerEntity singleAnswer = (SingleChoiceAnswerEntity) answer;
-                    SingleChoiceAssignmentEntityEntity singleAssignment = (SingleChoiceAssignmentEntityEntity) assignment;
+                    SingleChoiceAssignmentEntity singleAssignment = (SingleChoiceAssignmentEntity) assignment;
 
                     builder.selectedOptionId(singleAnswer.getSelectedOptionId());
 
@@ -226,7 +226,7 @@ public class ManualGradingService {
                 }
                 case OPEN_QUESTION -> {
                     OpenQuestionAnswerEntity openAnswer = (OpenQuestionAnswerEntity) answer;
-                    OpenQuestionAssignmentEntityEntity openAssignment = (OpenQuestionAssignmentEntityEntity) assignment;
+                    OpenQuestionAssignmentEntity openAssignment = (OpenQuestionAssignmentEntity) assignment;
 
                     builder.answerText(openAnswer.getAnswerText());
                     builder.sampleAnswer(openAssignment.getSampleAnswer());
@@ -238,7 +238,7 @@ public class ManualGradingService {
 
             // Still provide assignment info even if not answered
             if (assignment.getType() == AssignmentType.OPEN_QUESTION) {
-                OpenQuestionAssignmentEntityEntity openAssignment = (OpenQuestionAssignmentEntityEntity) assignment;
+                OpenQuestionAssignmentEntity openAssignment = (OpenQuestionAssignmentEntity) assignment;
                 builder.sampleAnswer(openAssignment.getSampleAnswer());
                 builder.gradingRubric(openAssignment.getGradingRubric());
             } else if (assignment.getType() == AssignmentType.SINGLE_CHOICE ||

@@ -17,13 +17,13 @@ import com.edutest.persistance.entity.test.TestAttemptEntity;
 import com.edutest.persistance.entity.user.UserEntity;
 import com.edutest.persistance.repository.*;
 import com.edutest.dto.RunStatusDto;
+import com.edutest.service.attempt.AttemptAccessValidator;
 import com.edutest.service.attempt.AttemptRandomizationService;
 import com.edutest.service.codeexecution.AsyncCodeRunService;
 import com.edutest.service.codeexecution.CodeExecutionService;
 import com.edutest.service.codeexecution.CodeRunJobRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,6 +45,7 @@ public class AnswerSubmissionService {
     private final ChoiceOptionJpaRepository choiceOptionRepository;
     private final UserRepository userRepository;
     private final AttemptRandomizationService randomizationService;
+    private final AttemptAccessValidator attemptAccessValidator;
     private final CodeExecutionService codeExecutionService;
     private final AsyncCodeRunService asyncCodeRunService;
     private final CodeRunJobRegistry runJobRegistry;
@@ -143,9 +144,7 @@ public class AnswerSubmissionService {
         TestAttemptEntity attempt = testAttemptRepository.findByIdAndTestId(attemptId, testId)
                 .orElseThrow(() -> new IllegalArgumentException("Test attempt not found"));
 
-        if (!attempt.getStudent().getId().equals(studentId)) {
-            throw new AccessDeniedException("You do not have access to this test attempt");
-        }
+        attemptAccessValidator.validateStudentOwnership(attempt, studentId);
 
         return attempt;
     }

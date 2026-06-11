@@ -1,7 +1,7 @@
 package com.edutest.service.attachment;
 
 import com.edutest.persistance.entity.attachment.AttachmentEntity;
-import com.edutest.persistance.entity.assigment.openquestion.OpenQuestionAssignmentEntityEntity;
+import com.edutest.persistance.entity.assigment.openquestion.OpenQuestionAssignmentEntity;
 import com.edutest.persistance.entity.test.TestAttemptEntity;
 import com.edutest.persistance.entity.test.TestEntity;
 import com.edutest.persistance.entity.user.UserEntity;
@@ -350,8 +350,8 @@ class AttachmentServiceTest {
         return file;
     }
 
-    private OpenQuestionAssignmentEntityEntity createAssignmentEntity() {
-        OpenQuestionAssignmentEntityEntity assignment = new OpenQuestionAssignmentEntityEntity();
+    private OpenQuestionAssignmentEntity createAssignmentEntity() {
+        OpenQuestionAssignmentEntity assignment = new OpenQuestionAssignmentEntity();
         assignment.setId(5L);
         assignment.setTestEntity(testEntity);
         return assignment;

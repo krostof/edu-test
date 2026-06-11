@@ -27,8 +27,4 @@ public class ValidationResult {
     public boolean hasError() {
         return !valid;
     }
-
-    public boolean isInvalid() {
-        return !valid;
-    }
 }

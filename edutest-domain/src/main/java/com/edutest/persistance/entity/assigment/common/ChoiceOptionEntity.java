@@ -34,8 +34,4 @@ public class ChoiceOptionEntity extends BaseEntity {
     public boolean isCorrectAnswer() {
         return Boolean.TRUE.equals(isCorrect);
     }
-
-    public String getDisplayText() {
-        return optionText;
-    }
 }

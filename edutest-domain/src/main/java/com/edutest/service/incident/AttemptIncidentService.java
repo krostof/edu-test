@@ -7,9 +7,9 @@ import com.edutest.persistance.entity.test.IncidentTypeEnum;
 import com.edutest.persistance.entity.test.TestAttemptEntity;
 import com.edutest.persistance.repository.AttemptIncidentJpaRepository;
 import com.edutest.persistance.repository.TestAttemptJpaRepository;
+import com.edutest.service.attempt.AttemptAccessValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +28,7 @@ public class AttemptIncidentService {
 
     private final AttemptIncidentJpaRepository incidentRepository;
     private final TestAttemptJpaRepository attemptRepository;
+    private final AttemptAccessValidator attemptAccessValidator;
 
     @Transactional
     public Optional<AttemptIncidentDto> recordIncident(
@@ -36,9 +37,7 @@ public class AttemptIncidentService {
         TestAttemptEntity attempt = attemptRepository.findByIdAndTestId(attemptId, testId)
                 .orElseThrow(() -> new IllegalArgumentException("Test attempt not found"));
 
-        if (!attempt.getStudent().getId().equals(studentId)) {
-            throw new AccessDeniedException("You do not have access to this test attempt");
-        }
+        attemptAccessValidator.validateStudentOwnership(attempt, studentId);
 
         // Don't record incidents for finished attempts (replay attacks, late frontend events).
         if (Boolean.TRUE.equals(attempt.getIsCompleted())) {
