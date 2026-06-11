@@ -101,6 +101,20 @@ public class StudentGroupService {
     }
 
     @Transactional(readOnly = true)
+    public List<StudentGroup> findGroupsForUser(UserEntity currentUser) {
+        if (currentUser.isStudent()) {
+            return findByStudent(currentUser.getId()).map(List::of).orElse(List.of());
+        }
+        if (currentUser.isAdmin()) {
+            return findAll(Pageable.unpaged()).getContent();
+        }
+        if (currentUser.isTeacher()) {
+            return findByTeacher(currentUser.getId());
+        }
+        return List.of();
+    }
+
+    @Transactional(readOnly = true)
     public Page<StudentGroup> findByTeacher(Long teacherId, Pageable pageable) {
         log.debug("Finding student groups by teacher id: {} with pagination", teacherId);
         UserEntity teacher = userRepository.findById(teacherId)

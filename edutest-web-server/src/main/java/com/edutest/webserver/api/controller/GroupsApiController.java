@@ -9,14 +9,12 @@ import com.edutest.util.StudentGroupMapper;
 import com.edutest.commons.SecurityContextHelper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
@@ -34,19 +32,7 @@ public class GroupsApiController implements GroupsApi {
         UserEntity currentUser = securityContextHelper.getCurrentUserEntity();
         log.info("Getting groups for user={}", currentUser.getId());
 
-        List<StudentGroup> groups;
-        if (currentUser.isStudent()) {
-            Optional<StudentGroup> studentGroup = studentGroupService.findByStudent(currentUser.getId());
-            groups = studentGroup.map(List::of).orElse(List.of());
-        } else if (currentUser.isAdmin()) {
-            groups = studentGroupService.findAll(Pageable.unpaged()).getContent();
-        } else if (currentUser.isTeacher()) {
-            groups = studentGroupService.findByTeacher(currentUser.getId());
-        } else {
-            groups = List.of();
-        }
-
-        List<com.edutest.api.model.StudentGroup> result = groups.stream()
+        List<com.edutest.api.model.StudentGroup> result = studentGroupService.findGroupsForUser(currentUser).stream()
                 .map(studentGroupMapper::toApiStudentGroup)
                 .collect(Collectors.toList());
 

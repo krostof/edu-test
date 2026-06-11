@@ -254,6 +254,20 @@ public class TestService {
     }
 
     @Transactional(readOnly = true)
+    public List<Test> findTestsForUser(UserEntity currentUser, Long groupId) {
+        if (groupId != null) {
+            return findTestsByGroup(groupId);
+        }
+        if (currentUser.isStudent()) {
+            return findAvailableTestsForStudent(currentUser.getId());
+        }
+        if (currentUser.isTeacher()) {
+            return findByCreatedBy(currentUser.getId());
+        }
+        return List.of();
+    }
+
+    @Transactional(readOnly = true)
     public Page<Test> searchTests(String searchTerm, Pageable pageable) {
         log.debug("Searching tests with term: {}", searchTerm);
         return testRepository.findByTitleOrDescriptionContaining(searchTerm, pageable)

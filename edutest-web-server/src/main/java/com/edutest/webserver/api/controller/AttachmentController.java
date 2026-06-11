@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -33,7 +32,7 @@ public class AttachmentController {
             @PathVariable Long testId,
             @PathVariable Long attemptId,
             @PathVariable Long assignmentId,
-            @RequestParam("file") MultipartFile file) throws IOException {
+            @RequestParam("file") MultipartFile file) {
 
         UserEntity currentUser = securityContextHelper.getCurrentUserEntity();
         log.info("Upload attachment request: testId={}, attemptId={}, assignmentId={}, userId={}, filename={}",

@@ -62,7 +62,7 @@ public class AttachmentService {
             Long attemptId,
             Long assignmentId,
             Long userId,
-            MultipartFile file) throws IOException {
+            MultipartFile file) {
 
         log.info("Uploading attachment for attempt {} assignment {} by user {}",
                 attemptId, assignmentId, userId);
@@ -101,20 +101,22 @@ public class AttachmentService {
         // Check if attachments are allowed for this assignment
         // Note: For now we allow all assignments, but could add validation here
 
-        // Create storage directory if not exists
         Path uploadDir = Paths.get(storagePath);
-        if (!Files.exists(uploadDir)) {
-            Files.createDirectories(uploadDir);
-        }
 
         // Generate unique filename
         String originalFilename = file.getOriginalFilename();
         String extension = getFileExtension(originalFilename);
         String storedFilename = UUID.randomUUID().toString() + (extension.isEmpty() ? "" : "." + extension);
-
-        // Store file
         Path targetPath = uploadDir.resolve(storedFilename);
-        Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+
+        try {
+            if (!Files.exists(uploadDir)) {
+                Files.createDirectories(uploadDir);
+            }
+            Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            throw new FileStorageException("Failed to store attachment file: " + originalFilename, e);
+        }
 
         // Get user
         UserEntity user = userRepository.findById(userId)

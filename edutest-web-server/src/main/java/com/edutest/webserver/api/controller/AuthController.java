@@ -144,25 +144,20 @@ public class AuthController implements AuthenticationApi {
 
     @PostMapping("/auth/register")
     public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest registerRequest) {
-        try {
-            UserSecurity user = loginAndRegisterFacade.registerUser(
-                    LoginAndRegisterFacade.RegisterRequest.builder()
-                            .username(registerRequest.getUsername())
-                            .email(registerRequest.getEmail())
-                            .password(registerRequest.getPassword())
-                            .firstName(registerRequest.getFirstName())
-                            .lastName(registerRequest.getLastName())
-                            .role(toUserEntityRole(registerRequest.getRole()))
-                            .studentNumber(registerRequest.getStudentNumber())
-                            .build()
-            );
+        UserSecurity user = loginAndRegisterFacade.registerUser(
+                LoginAndRegisterFacade.RegisterRequest.builder()
+                        .username(registerRequest.getUsername())
+                        .email(registerRequest.getEmail())
+                        .password(registerRequest.getPassword())
+                        .firstName(registerRequest.getFirstName())
+                        .lastName(registerRequest.getLastName())
+                        .role(toUserEntityRole(registerRequest.getRole()))
+                        .studentNumber(registerRequest.getStudentNumber())
+                        .build()
+        );
 
-            UserProfile userProfile = userProfileMapper.toUserProfile(user);
-            return ResponseEntity.ok(new RegisterResponse("User registered successfully", userProfile));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest()
-                    .body(new MessageResponse(e.getMessage()));
-        }
+        UserProfile userProfile = userProfileMapper.toUserProfile(user);
+        return ResponseEntity.ok(new RegisterResponse("User registered successfully", userProfile));
     }
 
     @PostMapping("/auth/forgot-password")
@@ -181,12 +176,8 @@ public class AuthController implements AuthenticationApi {
 
     @PostMapping("/auth/reset-password")
     public ResponseEntity<?> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
-        try {
-            passwordResetService.completeReset(request.getToken(), request.getNewPassword());
-            return ResponseEntity.ok(new MessageResponse("Hasło zostało zmienione."));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(new MessageResponse(e.getMessage()));
-        }
+        passwordResetService.completeReset(request.getToken(), request.getNewPassword());
+        return ResponseEntity.ok(new MessageResponse("Hasło zostało zmienione."));
     }
 
     @PostMapping("/auth/logout")

@@ -113,19 +113,7 @@ public class TestApiController implements TestsApi {
         UserEntity currentUser = securityContextHelper.getCurrentUserEntity();
         log.info("Getting tests for user={}, groupId={}", currentUser.getId(), groupId);
 
-        List<com.edutest.domain.test.Test> tests;
-
-        if (groupId != null) {
-            tests = testService.findTestsByGroup(groupId);
-        } else if (currentUser.isStudent()) {
-            tests = testService.findAvailableTestsForStudent(currentUser.getId());
-        } else if (currentUser.isTeacher()) {
-            tests = testService.findByCreatedBy(currentUser.getId());
-        } else {
-            tests = List.of();
-        }
-
-        List<Test> result = tests.stream()
+        List<Test> result = testService.findTestsForUser(currentUser, groupId).stream()
                 .map(testMapper::toApiTest)
                 .collect(Collectors.toList());
 
