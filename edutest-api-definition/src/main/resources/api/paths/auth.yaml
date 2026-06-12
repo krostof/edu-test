@@ -1,0 +1,160 @@
+auth_forgot-password:
+  post:
+    tags:
+      - Authentication
+    summary: Request a password reset
+    description: Send a password reset link if the email is registered
+    operationId: forgotPassword
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/_schemas.yaml#/ForgotPasswordRequest
+    responses:
+      '200':
+        description: Reset request accepted
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/MessageResponse
+auth_login:
+  post:
+    tags:
+      - Authentication
+    summary: User login
+    description: Authenticate user and return JWT token
+    operationId: login
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/_schemas.yaml#/LoginRequest
+    responses:
+      '200':
+        description: Login successful
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/LoginResponse
+      '401':
+        description: Invalid credentials
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/ErrorResponse
+auth_logout:
+  post:
+    tags:
+      - Authentication
+    summary: Log out
+    description: Revoke the provided refresh token
+    operationId: logout
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: ../components/_schemas.yaml#/LogoutRequest
+    responses:
+      '200':
+        description: Logged out successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/MessageResponse
+auth_refresh:
+  post:
+    tags:
+      - Authentication
+    summary: Refresh JWT token
+    description: Refresh expired JWT token
+    operationId: refreshToken
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/_schemas.yaml#/RefreshTokenRequest
+    responses:
+      '200':
+        description: Token refreshed successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/LoginResponse
+      '401':
+        description: Invalid refresh token
+auth_register:
+  post:
+    tags:
+      - Authentication
+    summary: Register a new user
+    description: Create a new user account
+    operationId: register
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/_schemas.yaml#/RegisterRequest
+    responses:
+      '200':
+        description: User registered successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/RegisterResponse
+      '400':
+        description: Invalid input data
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/ErrorResponse
+auth_reset-password:
+  post:
+    tags:
+      - Authentication
+    summary: Reset password
+    description: Set a new password using a valid reset token
+    operationId: resetPassword
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/_schemas.yaml#/ResetPasswordRequest
+    responses:
+      '200':
+        description: Password changed successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/MessageResponse
+      '400':
+        description: Invalid or expired token
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/ErrorResponse
+auth_reset-password_validate:
+  get:
+    tags:
+      - Authentication
+    summary: Validate a password reset token
+    description: Check whether a reset token is still valid
+    operationId: validateResetToken
+    parameters:
+      - name: token
+        in: query
+        required: true
+        schema:
+          type: string
+    responses:
+      '200':
+        description: Token validity result
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/TokenValidationResponse

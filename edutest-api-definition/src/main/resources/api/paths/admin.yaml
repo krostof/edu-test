@@ -1,0 +1,332 @@
+admin_students:
+  post:
+    tags:
+      - Admin
+    summary: Create student account
+    description: Create new student account (admin only)
+    operationId: createStudent
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/_schemas.yaml#/CreateStudentRequest
+    responses:
+      '201':
+        description: Student created successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/UserProfile
+      '400':
+        description: Invalid input data
+      '403':
+        description: Access denied - admin role required
+      '409':
+        description: Username or email already exists
+admin_teachers:
+  post:
+    tags:
+      - Admin
+    summary: Create teacher account
+    description: Create new teacher account (admin only)
+    operationId: createTeacher
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/_schemas.yaml#/CreateTeacherRequest
+    responses:
+      '201':
+        description: Teacher created successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/UserProfile
+      '400':
+        description: Invalid input data
+      '403':
+        description: Access denied - admin role required
+      '409':
+        description: Username or email already exists
+admin_users:
+  get:
+    tags:
+      - Admin
+    summary: Get all users
+    description: Get paginated list of users (admin only)
+    operationId: getAllUsers
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: role
+        in: query
+        required: false
+        schema:
+          $ref: ../components/_schemas.yaml#/UserRole
+        description: Filter by user role
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 0
+          minimum: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+          maximum: 1000
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Search by username, email, firstName or lastName
+    responses:
+      '200':
+        description: Users retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/UserPageResponse
+      '403':
+        description: Access denied - admin role required
+admin_users_batch-deactivate:
+  post:
+    tags:
+      - Admin
+    summary: Batch deactivate users
+    description: Deactivate multiple user accounts at once (admin only)
+    operationId: batchDeactivateUsers
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/_schemas.yaml#/BatchUserIdsRequest
+    responses:
+      '200':
+        description: Batch deactivation completed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/BatchOperationResponse
+      '403':
+        description: Access denied - admin role required
+admin_users_batch-delete:
+  delete:
+    tags:
+      - Admin
+    summary: Batch delete users
+    description: Delete multiple user accounts at once (admin only)
+    operationId: batchDeleteUsers
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/_schemas.yaml#/BatchUserIdsRequest
+    responses:
+      '200':
+        description: Batch deletion completed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/BatchOperationResponse
+      '403':
+        description: Access denied - admin role required
+admin_users_deleted:
+  get:
+    tags:
+      - Admin
+    summary: List deleted users
+    description: List soft-deleted user accounts that can be restored (admin only)
+    operationId: getDeletedUsers
+    security:
+      - BearerAuth: []
+    responses:
+      '200':
+        description: Deleted users retrieved successfully
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../components/_schemas.yaml#/UserProfile
+      '403':
+        description: Access denied - admin role required
+admin_users_userId:
+  get:
+    tags:
+      - Admin
+    summary: Get user by ID
+    description: Get user information by ID (admin only)
+    operationId: getUserById
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '200':
+        description: User retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/UserProfile
+      '403':
+        description: Access denied - admin role required
+      '404':
+        description: User not found
+  put:
+    tags:
+      - Admin
+    summary: Update user
+    description: Update user information (admin only)
+    operationId: updateUser
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/_schemas.yaml#/UpdateUserRequest
+    responses:
+      '200':
+        description: User updated successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/UserProfile
+      '403':
+        description: Access denied - admin role required
+      '404':
+        description: User not found
+  delete:
+    tags:
+      - Admin
+    summary: Delete user
+    description: Delete user account (admin only)
+    operationId: deleteUser
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '204':
+        description: User deleted successfully
+      '403':
+        description: Access denied - admin role required
+      '404':
+        description: User not found
+admin_users_userId_activate:
+  patch:
+    tags:
+      - Admin
+    summary: Activate user account
+    description: Activate user account (admin only)
+    operationId: activateUser
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '200':
+        description: User activated successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/UserProfile
+      '403':
+        description: Access denied - admin role required
+      '404':
+        description: User not found
+admin_users_userId_deactivate:
+  patch:
+    tags:
+      - Admin
+    summary: Deactivate user account
+    description: Deactivate user account (admin only)
+    operationId: deactivateUser
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '200':
+        description: User deactivated successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/UserProfile
+      '403':
+        description: Access denied - admin role required
+      '404':
+        description: User not found
+admin_users_userId_restore:
+  post:
+    tags:
+      - Admin
+    summary: Restore deleted user
+    description: Restore a soft-deleted user account (admin only)
+    operationId: restoreUser
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '200':
+        description: User restored successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/UserProfile
+      '403':
+        description: Access denied - admin role required
+      '404':
+        description: Deleted user not found
