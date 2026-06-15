@@ -234,28 +234,4 @@ public class MultipleChoiceAssignment extends Assignment {
             throw new IllegalStateException(result.getErrorMessage());
         }
     }
-
-    public ScoringAnalysis analyzeScoringImpact(List<Long> selectedIds) {
-        List<ChoiceOption> selectedOptions = options.stream()
-                .filter(option -> selectedIds.contains(option.getId()))
-                .collect(Collectors.toList());
-
-        List<ChoiceOption> correctOptions = getCorrectOptions();
-
-        long correctSelections = selectedOptions.stream().filter(ChoiceOption::isCorrect).count();
-        long wrongSelections = selectedOptions.stream().filter(o -> !o.isCorrect()).count();
-        long missedCorrect = correctOptions.size() - correctSelections;
-
-        float score = calculatePartialScore(selectedOptions, correctOptions);
-
-        return ScoringAnalysis.builder()
-                .correctSelections((int) correctSelections)
-                .wrongSelections((int) wrongSelections)
-                .missedCorrect((int) missedCorrect)
-                .totalCorrect(correctOptions.size())
-                .score(score)
-                .maxScore(getPoints().floatValue())
-                .percentage(score / getPoints() * 100)
-                .build();
-    }
 }

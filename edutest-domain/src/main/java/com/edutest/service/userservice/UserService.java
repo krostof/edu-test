@@ -3,324 +3,131 @@ package com.edutest.service.userservice;
 import com.edutest.api.model.UserProfile;
 import com.edutest.domain.user.User;
 import com.edutest.domain.user.UserRole;
-import com.edutest.domain.group.StudentGroup;
-import com.edutest.persistance.entity.test.TestEntity;
-import com.edutest.persistance.entity.user.UserEntity;
-import com.edutest.persistance.entity.user.UserEntityRole;
-import com.edutest.persistance.repository.StudentGroupJpaRepository;
-import com.edutest.persistance.repository.TestRepository;
-import com.edutest.persistance.repository.UserRepository;
-import com.edutest.util.UserMapper;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
-@Slf4j
 @RequiredArgsConstructor
 @Transactional
 public class UserService {
 
-    private final UserRepository userRepository;
-    private final UserMapper userMapper;
-    private final PasswordEncoder passwordEncoder;
-    private final TestRepository testRepository;
-    private final StudentGroupJpaRepository studentGroupJpaRepository;
+    private final UserPasswordService userPasswordService;
+    private final UserPermissionService userPermissionService;
+    private final UserQueryService userQueryService;
+    private final UserAccountService userAccountService;
 
     public boolean validatePassword(String password) {
-            if (password.length() < 8) {
-                throw new IllegalArgumentException("Password must be at least 8 characters long");
-            }
-            if (!password.matches(".*[A-Z].*")) {
-                throw new IllegalArgumentException("Password must contain at least one uppercase letter");
-            }
-            if (!password.matches(".*[a-z].*")) {
-                throw new IllegalArgumentException("Password must contain at least one lowercase letter");
-            }
-            if (!password.matches(".*\\d.*")) {
-                throw new IllegalArgumentException("Password must contain at least one digit");
-            }
-            if (!password.matches(".*[!@#$%^&*()].*")) {
-                throw new IllegalArgumentException("Password must contain at least one special character");
-            }
-        return true;
+        return userPasswordService.validatePassword(password);
     }
 
     public void lockUserAccount(Long userId, String reason) {
-        userRepository.findById(userId).ifPresent(user -> {
-            user.setIsActive(false);
-            userRepository.save(user);
-            log.info("User account with ID {} has been locked. Reason: {}", userId, reason);
-        });
+        userAccountService.lockUserAccount(userId, reason);
     }
 
     public void unlockUserAccount(Long userId) {
-        userRepository.findById(userId).ifPresent(user -> {
-            user.setIsActive(true);
-            userRepository.save(user);
-            log.info("User account with ID {} has been unlocked.", userId);
-        });
+        userAccountService.unlockUserAccount(userId);
     }
-
-    // Business Rules for Users
 
     @Transactional(readOnly = true)
     public boolean canUserCreateTests(Long userId) {
-        return userRepository.findById(userId)
-                .map(UserEntity::isTeacher)
-                .orElse(false);
+        return userPermissionService.canUserCreateTests(userId);
     }
 
     @Transactional(readOnly = true)
     public boolean canUserAccessGroup(Long userId, Long groupId) {
-        UserEntity user = userRepository.findById(userId).orElse(null);
-        if (user == null) {
-            return false;
-        }
-
-        if (user.isAdmin()) {
-            return true;
-        }
-
-        if (user.isStudent()) {
-            return user.getStudentGroup() != null && user.getStudentGroup().getId().equals(groupId);
-        }
-
-        if (user.isTeacher()) {
-            return studentGroupJpaRepository.findByTeacher(user).stream()
-                    .anyMatch(g -> g.getId().equals(groupId));
-        }
-
-        return false;
+        return userPermissionService.canUserAccessGroup(userId, groupId);
     }
 
     @Transactional(readOnly = true)
     public boolean hasUserPermission(Long userId, String permission) {
-        UserEntity user = userRepository.findById(userId).orElse(null);
-        if (user == null) {
-            return false;
-        }
-
-        return switch (permission) {
-            case "CREATE_TEST" -> user.isTeacher();
-            case "MANAGE_USERS" -> user.isAdmin();
-            case "MANAGE_GROUPS" -> user.isAdmin();
-            case "VIEW_ALL_RESULTS" -> user.isTeacher();
-            case "TAKE_TESTS" -> user.isStudent();
-            default -> false;
-        };
+        return userPermissionService.hasUserPermission(userId, permission);
     }
 
-    // User Profile Management
-
     public void changePassword(Long userId, String currentPassword, String newPassword) {
-        log.info("Changing password for userId={}", userId);
-
-        UserEntity user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found with id: " + userId));
-
-        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
-            throw new IllegalArgumentException("Current password is incorrect");
-        }
-
-        validatePassword(newPassword);
-
-        user.setPassword(passwordEncoder.encode(newPassword));
-        userRepository.save(user);
-
-        log.info("Password changed successfully for userId={}", userId);
+        userPasswordService.changePassword(userId, currentPassword, newPassword);
     }
 
     public UserProfile updateUserProfile(Long userId, String firstName, String lastName, String email) {
-        log.info("Updating profile for userId={}", userId);
-
-        UserEntity user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found with id: " + userId));
-
-        if (email != null && !email.equals(user.getEmail())) {
-            if (userRepository.existsByEmail(email)) {
-                throw new IllegalArgumentException("Email already in use: " + email);
-            }
-            user.setEmail(email);
-        }
-
-        if (firstName != null) {
-            user.setFirstName(firstName);
-        }
-
-        if (lastName != null) {
-            user.setLastName(lastName);
-        }
-
-        UserEntity saved = userRepository.save(user);
-        log.info("Profile updated for userId={}", userId);
-
-        return userMapper.toUserProfile(saved);
+        return userAccountService.updateUserProfile(userId, firstName, lastName, email);
     }
-
-    // Integration with Test/Assignment Logic
 
     @Transactional(readOnly = true)
     public boolean canStudentTakeTest(Long studentId, Long testId) {
-        log.debug("Checking if student {} can take test {}", studentId, testId);
-
-        UserEntity student = userRepository.findById(studentId).orElse(null);
-        if (student == null || !student.isStudent()) {
-            return false;
-        }
-
-        TestEntity test = testRepository.findById(testId).orElse(null);
-        if (test == null) {
-            return false;
-        }
-
-        return test.isAvailableForStudent(student);
+        return userPermissionService.canStudentTakeTest(studentId, testId);
     }
 
     @Transactional(readOnly = true)
     public List<User> findTeachersForGroup(Long groupId) {
-        log.debug("Finding teachers for groupId={}", groupId);
-        return studentGroupJpaRepository.findById(groupId)
-                .map(group -> group.getTeachers().stream()
-                        .map(userMapper::toUser)
-                        .collect(Collectors.toList()))
-                .orElse(List.of());
+        return userQueryService.findTeachersForGroup(groupId);
     }
 
     @Transactional(readOnly = true)
     public int getUserTestCount(Long userId) {
-        UserEntity user = userRepository.findById(userId).orElse(null);
-        if (user == null) {
-            return 0;
-        }
-        return (int) testRepository.countByCreatedBy(user);
+        return userQueryService.getUserTestCount(userId);
     }
-
-    // Search & Filtering Logic
 
     @Transactional(readOnly = true)
     public Page<User> searchUsers(String searchTerm, UserRole role, Boolean isActive, Pageable pageable) {
-        log.debug("Searching users: searchTerm={}, role={}, isActive={}", searchTerm, role, isActive);
-
-        Page<UserEntity> entityPage;
-        if (role != null && searchTerm != null && !searchTerm.isBlank()) {
-            UserEntityRole entityRole = toEntityRole(role);
-            entityPage = userRepository.searchUsersByRole(searchTerm, entityRole, pageable);
-        } else if (searchTerm != null && !searchTerm.isBlank()) {
-            entityPage = userRepository.searchUsers(searchTerm, pageable);
-        } else if (role != null) {
-            UserEntityRole entityRole = toEntityRole(role);
-            entityPage = userRepository.findByRole(entityRole, pageable);
-        } else {
-            entityPage = userRepository.findAll(pageable);
-        }
-
-        if (isActive != null) {
-            return entityPage
-                    .map(userMapper::toUser)
-                    .map(u -> Boolean.TRUE.equals(u.getIsActive()) == isActive ? u : null)
-                    .map(u -> u); // Filter handled below
-        }
-
-        return entityPage.map(userMapper::toUser);
+        return userQueryService.searchUsers(searchTerm, role, isActive, pageable);
     }
 
     @Transactional(readOnly = true)
     public List<User> findUsersByGroup(Long groupId) {
-        log.debug("Finding users in groupId={}", groupId);
-        return userRepository.findStudentsByGroupId(groupId).stream()
-                .map(userMapper::toUser)
-                .collect(Collectors.toList());
+        return userQueryService.findUsersByGroup(groupId);
     }
 
     @Transactional(readOnly = true)
     public List<User> findActiveStudents() {
-        return userRepository.findByRole(UserEntityRole.STUDENT, Pageable.unpaged())
-                .stream()
-                .filter(UserEntity::getIsActive)
-                .map(userMapper::toUser)
-                .collect(Collectors.toList());
+        return userQueryService.findActiveStudents();
     }
 
     @Transactional(readOnly = true)
     public List<User> findActiveTeachers() {
-        return userRepository.findByRole(UserEntityRole.TEACHER, Pageable.unpaged())
-                .stream()
-                .filter(UserEntity::getIsActive)
-                .map(userMapper::toUser)
-                .collect(Collectors.toList());
+        return userQueryService.findActiveTeachers();
     }
 
     @Transactional(readOnly = true)
     public Page<User> findUsersByRole(UserRole role, Pageable pageable) {
-        UserEntityRole entityRole = toEntityRole(role);
-        return userRepository.findByRole(entityRole, pageable).map(userMapper::toUser);
+        return userQueryService.findUsersByRole(role, pageable);
     }
-
-    private UserEntityRole toEntityRole(UserRole role) {
-        if (role == null) return null;
-        return switch (role) {
-            case STUDENT -> UserEntityRole.STUDENT;
-            case TEACHER -> UserEntityRole.TEACHER;
-            case ADMIN -> UserEntityRole.ADMIN;
-        };
-    }
-
-    // User Statistics
 
     @Transactional(readOnly = true)
     public long countActiveUsers() {
-        return userRepository.findAll().stream()
-                .filter(UserEntity::getIsActive)
-                .count();
+        return userQueryService.countActiveUsers();
     }
 
     @Transactional(readOnly = true)
     public long countUsersByRole(UserRole role) {
-        UserEntityRole entityRole = toEntityRole(role);
-        return userRepository.findByRole(entityRole, Pageable.unpaged()).getTotalElements();
+        return userQueryService.countUsersByRole(role);
     }
-
-    // Helper Methods
 
     @Transactional(readOnly = true)
     public User findById(Long userId) {
-        log.debug("Finding user by id={}", userId);
-        return userRepository.findById(userId)
-                .map(userMapper::toUser)
-                .orElseThrow(() -> new IllegalArgumentException("User not found with id: " + userId));
+        return userQueryService.findById(userId);
     }
 
     @Transactional(readOnly = true)
     public User findByUsername(String username) {
-        log.debug("Finding user by username={}", username);
-        return userRepository.findByUsername(username)
-                .map(userMapper::toUser)
-                .orElseThrow(() -> new IllegalArgumentException("User not found with username: " + username));
+        return userQueryService.findByUsername(username);
     }
 
     @Transactional(readOnly = true)
     public User findByEmail(String email) {
-        log.debug("Finding user by email={}", email);
-        return userRepository.findByEmail(email)
-                .map(userMapper::toUser)
-                .orElseThrow(() -> new IllegalArgumentException("User not found with email: " + email));
+        return userQueryService.findByEmail(email);
     }
 
     @Transactional(readOnly = true)
     public boolean existsByUsername(String username) {
-        return userRepository.existsByUsername(username);
+        return userQueryService.existsByUsername(username);
     }
 
     @Transactional(readOnly = true)
     public boolean existsByEmail(String email) {
-        return userRepository.existsByEmail(email);
+        return userQueryService.existsByEmail(email);
     }
 }
