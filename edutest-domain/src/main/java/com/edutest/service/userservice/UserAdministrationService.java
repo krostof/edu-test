@@ -50,19 +50,7 @@ public class UserAdministrationService {
             }
         }
 
-        UserPageResponse response = new UserPageResponse();
-        response.setContent(userPage.getContent().stream()
-                .map(userMapper::toUserProfile)
-                .toList());
-        response.setTotalElements(userPage.getTotalElements());
-        response.setTotalPages(userPage.getTotalPages());
-        response.setNumber(userPage.getNumber());
-        response.setSize(userPage.getSize());
-        response.setNumberOfElements(userPage.getNumberOfElements());
-        response.setFirst(userPage.isFirst());
-        response.setLast(userPage.isLast());
-
-        return response;
+        return userMapper.toUserPageResponse(userPage);
     }
 
     public UserProfile getUserById(Long userId) {
