@@ -17,9 +17,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -35,7 +33,7 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-class AnswerSubmissionServiceTest {
+class AnswerCommandServiceTest {
 
     @Mock
     private TestAttemptJpaRepository testAttemptRepository;
@@ -58,11 +56,7 @@ class AnswerSubmissionServiceTest {
     @Mock
     private AttemptRandomizationService randomizationService;
 
-    @Spy
-    private AttemptAccessValidator attemptAccessValidator = new AttemptAccessValidator();
-
-    @InjectMocks
-    private AnswerSubmissionService answerSubmissionService;
+    private AnswerCommandService answerCommandService;
 
     private TestEntity testEntity;
     private TestAttemptEntity attemptEntity;
@@ -72,6 +66,14 @@ class AnswerSubmissionServiceTest {
 
     @BeforeEach
     void setUp() {
+        // Real loader (uses a real AttemptAccessValidator, as the original test did via @Spy) and real
+        // mapper (pure entity->DTO) so ownership checks and the returned AnswerDto are asserted end-to-end.
+        AttemptAssignmentLoader loader = new AttemptAssignmentLoader(
+                testAttemptRepository, assignmentRepository, new AttemptAccessValidator());
+        answerCommandService = new AnswerCommandService(
+                loader, new AnswerDtoMapper(), testAttemptRepository, answerRepository,
+                codeSubmissionRepository, choiceOptionRepository, userRepository, randomizationService);
+
         testEntity = new TestEntity();
         testEntity.setId(1L);
         testEntity.setTitle("Test Exam");
@@ -114,7 +116,7 @@ class AnswerSubmissionServiceTest {
                     .build();
 
             assertThatThrownBy(() ->
-                    answerSubmissionService.submitAnswer(1L, 10L, 5L, 100L, request))
+                    answerCommandService.submitAnswer(1L, 10L, 5L, 100L, request))
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessageContaining("Test attempt not found");
         }
@@ -133,7 +135,7 @@ class AnswerSubmissionServiceTest {
                     .build();
 
             assertThatThrownBy(() ->
-                    answerSubmissionService.submitAnswer(1L, 10L, 5L, 100L, request))
+                    answerCommandService.submitAnswer(1L, 10L, 5L, 100L, request))
                     .isInstanceOf(AccessDeniedException.class)
                     .hasMessageContaining("do not have access");
         }
@@ -149,7 +151,7 @@ class AnswerSubmissionServiceTest {
                     .build();
 
             assertThatThrownBy(() ->
-                    answerSubmissionService.submitAnswer(1L, 10L, 5L, 100L, request))
+                    answerCommandService.submitAnswer(1L, 10L, 5L, 100L, request))
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessageContaining("Assignment not found");
         }
@@ -169,7 +171,7 @@ class AnswerSubmissionServiceTest {
                     .build();
 
             assertThatThrownBy(() ->
-                    answerSubmissionService.submitAnswer(1L, 10L, 5L, 100L, request))
+                    answerCommandService.submitAnswer(1L, 10L, 5L, 100L, request))
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessageContaining("does not belong to this test");
         }
@@ -187,7 +189,7 @@ class AnswerSubmissionServiceTest {
                     .build();
 
             assertThatThrownBy(() ->
-                    answerSubmissionService.submitAnswer(1L, 10L, 5L, 100L, request))
+                    answerCommandService.submitAnswer(1L, 10L, 5L, 100L, request))
                     .isInstanceOf(IllegalStateException.class)
                     .hasMessageContaining("already completed");
         }
@@ -217,7 +219,7 @@ class AnswerSubmissionServiceTest {
                     .selectedOptionId(50L)
                     .build();
 
-            AnswerDto result = answerSubmissionService.submitAnswer(1L, 10L, 5L, 100L, request);
+            AnswerDto result = answerCommandService.submitAnswer(1L, 10L, 5L, 100L, request);
 
             assertThat(result).isNotNull();
             assertThat(result.getSelectedOptionId()).isEqualTo(50L);
@@ -238,7 +240,7 @@ class AnswerSubmissionServiceTest {
                     .build();
 
             assertThatThrownBy(() ->
-                    answerSubmissionService.submitAnswer(1L, 10L, 5L, 100L, request))
+                    answerCommandService.submitAnswer(1L, 10L, 5L, 100L, request))
                     .isInstanceOf(IllegalStateException.class)
                     .hasMessageContaining("Navigation to previous questions is not allowed");
         }
@@ -266,7 +268,7 @@ class AnswerSubmissionServiceTest {
                     .selectedOptionId(50L)
                     .build();
 
-            AnswerDto result = answerSubmissionService.submitAnswer(1L, 10L, 5L, 100L, request);
+            AnswerDto result = answerCommandService.submitAnswer(1L, 10L, 5L, 100L, request);
 
             assertThat(result).isNotNull();
             assertThat(result.getAssignmentId()).isEqualTo(5L);
@@ -300,46 +302,10 @@ class AnswerSubmissionServiceTest {
                     .selectedOptionId(51L)
                     .build();
 
-            AnswerDto result = answerSubmissionService.submitAnswer(1L, 10L, 5L, 100L, request);
+            AnswerDto result = answerCommandService.submitAnswer(1L, 10L, 5L, 100L, request);
 
             assertThat(result.getId()).isEqualTo(1L);
             assertThat(result.getSelectedOptionId()).isEqualTo(51L);
-        }
-    }
-
-    @Nested
-    @DisplayName("getAnswer tests")
-    class GetAnswerTests {
-
-        @Test
-        @DisplayName("Should return answer when found")
-        void shouldReturnAnswerWhenFound() {
-            SingleChoiceAnswerEntity existingAnswer = new SingleChoiceAnswerEntity();
-            existingAnswer.setId(1L);
-            existingAnswer.setAssignmentEntity(assignmentEntity);
-            existingAnswer.setSelectedOption(optionEntity);
-            existingAnswer.setAnsweredAt(LocalDateTime.now());
-
-            when(testAttemptRepository.findByIdAndTestId(10L, 1L)).thenReturn(Optional.of(attemptEntity));
-            when(assignmentRepository.findById(5L)).thenReturn(Optional.of(assignmentEntity));
-            when(answerRepository.findByTestAttemptIdAndAssignmentId(10L, 5L)).thenReturn(Optional.of(existingAnswer));
-
-            Optional<AnswerDto> result = answerSubmissionService.getAnswer(1L, 10L, 5L, 100L);
-
-            assertThat(result).isPresent();
-            assertThat(result.get().getSelectedOptionId()).isEqualTo(50L);
-        }
-
-        @Test
-        @DisplayName("Should return empty when answer not found")
-        void shouldReturnEmptyWhenNotFound() {
-            when(testAttemptRepository.findByIdAndTestId(10L, 1L)).thenReturn(Optional.of(attemptEntity));
-            when(assignmentRepository.findById(5L)).thenReturn(Optional.of(assignmentEntity));
-            when(answerRepository.findByTestAttemptIdAndAssignmentId(10L, 5L)).thenReturn(Optional.empty());
-
-            Optional<AnswerDto> result = answerSubmissionService.getAnswer(1L, 10L, 5L, 100L);
-
-            assertThat(result).isEmpty();
         }
     }
 }

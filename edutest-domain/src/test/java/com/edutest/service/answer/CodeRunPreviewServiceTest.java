@@ -3,30 +3,23 @@ package com.edutest.service.answer;
 import com.edutest.dto.AnswerDto;
 import com.edutest.dto.RunStatusDto;
 import com.edutest.persistance.entity.assigment.AssignmentEntity;
-import com.edutest.persistance.entity.assigment.AssignmentType;
 import com.edutest.persistance.entity.assigment.coding.CodingAssignmentEntity;
 import com.edutest.persistance.entity.assigment.openquestion.OpenQuestionAssignmentEntity;
 import com.edutest.persistance.entity.code.CodeSubmissionEntity;
 import com.edutest.persistance.entity.test.TestAttemptEntity;
 import com.edutest.persistance.entity.test.TestEntity;
 import com.edutest.persistance.entity.user.UserEntity;
-import com.edutest.persistance.repository.AssignmentAnswerJpaRepository;
 import com.edutest.persistance.repository.AssignmentJpaRepository;
-import com.edutest.persistance.repository.ChoiceOptionJpaRepository;
 import com.edutest.persistance.repository.CodeSubmissionJpaRepository;
 import com.edutest.persistance.repository.TestAttemptJpaRepository;
-import com.edutest.persistance.repository.UserRepository;
 import com.edutest.service.attempt.AttemptAccessValidator;
-import com.edutest.service.attempt.AttemptRandomizationService;
 import com.edutest.service.codeexecution.AsyncCodeRunService;
-import com.edutest.service.codeexecution.CodeExecutionService;
 import com.edutest.service.codeexecution.CodeRunJobRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
@@ -44,28 +37,22 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Focused tests for the async preview flow added to {@link AnswerSubmissionService}.
- * Pre-existing single/multiple/open submit paths are covered in {@link AnswerSubmissionServiceTest}.
+ * Focused tests for the async preview flow ({@link CodeRunPreviewService}).
+ * Pre-existing single/multiple/open submit paths are covered in {@link AnswerCommandServiceTest}.
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-class AnswerSubmissionServiceRunCodeTest {
+class CodeRunPreviewServiceTest {
 
     @Mock private TestAttemptJpaRepository testAttemptRepository;
     @Mock private AssignmentJpaRepository assignmentRepository;
-    @Mock private AssignmentAnswerJpaRepository answerRepository;
     @Mock private CodeSubmissionJpaRepository codeSubmissionRepository;
-    @Mock private ChoiceOptionJpaRepository choiceOptionRepository;
-    @Mock private UserRepository userRepository;
-    @Mock private AttemptRandomizationService randomizationService;
-    @Mock private CodeExecutionService codeExecutionService;
     @Mock private AsyncCodeRunService asyncCodeRunService;
 
     /** Use a real registry so the kicked-off job's PENDING state is observable. */
-    private CodeRunJobRegistry registry = new CodeRunJobRegistry();
+    private CodeRunJobRegistry registry;
 
-    @InjectMocks
-    private AnswerSubmissionService service;
+    private CodeRunPreviewService service;
 
     private TestEntity testEntity;
     private TestAttemptEntity attempt;
@@ -76,11 +63,10 @@ class AnswerSubmissionServiceRunCodeTest {
     @BeforeEach
     void setUp() {
         registry = new CodeRunJobRegistry();
-        // Re-instantiate with the real registry (Mockito's @InjectMocks fills the rest with mocks)
-        service = new AnswerSubmissionService(
-                testAttemptRepository, assignmentRepository, answerRepository, codeSubmissionRepository,
-                choiceOptionRepository, userRepository, randomizationService, new AttemptAccessValidator(),
-                codeExecutionService, asyncCodeRunService, registry);
+        // Real loader (real AttemptAccessValidator) + real registry; the rest are mocks.
+        AttemptAssignmentLoader loader = new AttemptAssignmentLoader(
+                testAttemptRepository, assignmentRepository, new AttemptAccessValidator());
+        service = new CodeRunPreviewService(loader, codeSubmissionRepository, asyncCodeRunService, registry);
 
         testEntity = new TestEntity();
         testEntity.setId(1L);

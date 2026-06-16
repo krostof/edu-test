@@ -7,7 +7,6 @@ import com.edutest.persistance.entity.user.UserEntityRole;
 import com.edutest.persistance.repository.TestAttemptJpaRepository;
 import com.edutest.persistance.repository.TestRepository;
 import com.edutest.persistance.repository.UserRepository;
-import com.edutest.service.port.LoginGeneratorPort;
 import com.edutest.util.UserMapper;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,7 +17,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
 import java.util.Optional;
@@ -31,23 +29,19 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class UserManagementServiceTest {
+class UserAdministrationServiceTest {
 
     @Mock
     private UserRepository userRepository;
     @Mock
-    private PasswordEncoder passwordEncoder;
-    @Mock
     private UserMapper userMapper;
-    @Mock
-    private LoginGeneratorPort loginGenerator;
     @Mock
     private TestRepository testRepository;
     @Mock
     private TestAttemptJpaRepository testAttemptJpaRepository;
 
     @InjectMocks
-    private UserManagementService userManagementService;
+    private UserAdministrationService userAdministrationService;
 
     private UserEntity student;
 
@@ -74,7 +68,7 @@ class UserManagementServiceTest {
             when(userRepository.findById(2L)).thenReturn(Optional.of(student));
 
             // When
-            userManagementService.deleteUserWithValidation(2L);
+            userAdministrationService.deleteUserWithValidation(2L);
 
             // Then — soft delete preserves the row so history (attempts, grades) survives.
             assertThat(student.getDeletedAt()).isNotNull();
@@ -93,7 +87,7 @@ class UserManagementServiceTest {
             when(userRepository.countGroupsByTeacherId(1L)).thenReturn(3L);
 
             // When/Then — the guard must trip before any state change.
-            assertThatThrownBy(() -> userManagementService.deleteUserWithValidation(1L))
+            assertThatThrownBy(() -> userAdministrationService.deleteUserWithValidation(1L))
                     .isInstanceOf(IllegalStateException.class)
                     .hasMessageContaining("grupy (3)");
             assertThat(teacher.getDeletedAt()).isNull();
@@ -111,7 +105,7 @@ class UserManagementServiceTest {
             when(userRepository.countGroupsByTeacherId(1L)).thenReturn(0L);
 
             // When
-            userManagementService.deleteUserWithValidation(1L);
+            userAdministrationService.deleteUserWithValidation(1L);
 
             // Then
             assertThat(teacher.getDeletedAt()).isNotNull();
@@ -126,7 +120,7 @@ class UserManagementServiceTest {
             when(testAttemptJpaRepository.countByStudentId(2L)).thenReturn(5L);
 
             // When/Then — soft-deleting would dangle the attempt's student reference, so it is blocked.
-            assertThatThrownBy(() -> userManagementService.deleteUserWithValidation(2L))
+            assertThatThrownBy(() -> userAdministrationService.deleteUserWithValidation(2L))
                     .isInstanceOf(IllegalStateException.class)
                     .hasMessageContaining("podejścia do testów (5)");
             assertThat(student.getDeletedAt()).isNull();
@@ -145,7 +139,7 @@ class UserManagementServiceTest {
             when(testRepository.countByCreatedBy(teacher)).thenReturn(2L);
 
             // When/Then
-            assertThatThrownBy(() -> userManagementService.deleteUserWithValidation(1L))
+            assertThatThrownBy(() -> userAdministrationService.deleteUserWithValidation(1L))
                     .isInstanceOf(IllegalStateException.class)
                     .hasMessageContaining("autorem testów (2)");
             assertThat(teacher.getDeletedAt()).isNull();
@@ -159,7 +153,7 @@ class UserManagementServiceTest {
             when(userRepository.findById(999L)).thenReturn(Optional.empty());
 
             // When/Then
-            assertThatThrownBy(() -> userManagementService.deleteUserWithValidation(999L))
+            assertThatThrownBy(() -> userAdministrationService.deleteUserWithValidation(999L))
                     .isInstanceOf(EntityNotFoundException.class)
                     .hasMessageContaining("User not found");
         }
@@ -179,7 +173,7 @@ class UserManagementServiceTest {
             when(userMapper.toUserProfile(student)).thenReturn(profile);
 
             // When
-            UserProfile result = userManagementService.restoreUser(2L);
+            UserProfile result = userAdministrationService.restoreUser(2L);
 
             // Then — the dedicated UPDATE clears deleted_at; restore must not go through save()
             // because the entity is filtered out of managed reads.
@@ -194,7 +188,7 @@ class UserManagementServiceTest {
             when(userRepository.findDeletedById(999L)).thenReturn(Optional.empty());
 
             // When/Then
-            assertThatThrownBy(() -> userManagementService.restoreUser(999L))
+            assertThatThrownBy(() -> userAdministrationService.restoreUser(999L))
                     .isInstanceOf(EntityNotFoundException.class)
                     .hasMessageContaining("Deleted user not found");
             verify(userRepository, never()).restoreById(any());
@@ -215,7 +209,7 @@ class UserManagementServiceTest {
             when(userMapper.toUserProfile(student)).thenReturn(profile);
 
             // When
-            List<UserProfile> result = userManagementService.getDeletedUsers();
+            List<UserProfile> result = userAdministrationService.getDeletedUsers();
 
             // Then
             assertThat(result).containsExactly(profile);
@@ -241,7 +235,7 @@ class UserManagementServiceTest {
             when(userRepository.countGroupsByTeacherId(1L)).thenReturn(2L);
 
             // When
-            BatchOperationResult result = userManagementService.batchDeleteUsers(List.of(2L, 1L));
+            BatchOperationResult result = userAdministrationService.batchDeleteUsers(List.of(2L, 1L));
 
             // Then — the deletable user is soft-deleted and saved; the blocked one is recorded as
             // an error without mutating its state.

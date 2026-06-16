@@ -19,7 +19,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
@@ -51,7 +50,6 @@ class ManualGradingServiceCodingTest {
     @Mock private ChoiceOptionJpaRepository choiceOptionRepository;
     @Mock private ApplicationEventPublisher eventPublisher;
 
-    @InjectMocks
     private ManualGradingService service;
 
     private TestEntity testEntity;
@@ -62,6 +60,16 @@ class ManualGradingServiceCodingTest {
 
     @BeforeEach
     void setUp() {
+        // Real mapper (pure entity->DTO function) so the returned AnswerReviewDto is asserted end-to-end;
+        // only its ChoiceOptionJpaRepository dependency is mocked (unused on the CODING path).
+        service = new ManualGradingService(
+                testAttemptRepository,
+                assignmentRepository,
+                answerRepository,
+                codeSubmissionRepository,
+                eventPublisher,
+                new AnswerReviewDtoMapper(choiceOptionRepository));
+
         testEntity = new TestEntity();
         testEntity.setId(1L);
 
