@@ -34,6 +34,7 @@ public class TestAvailabilityService {
     private final UserMapper userMapper;
     private final TestMapper testMapper;
     private final TestQueryService testQueryService;
+    private final StudentTestDtoMapper studentTestDtoMapper;
 
     public List<Test> findAvailableTestsForStudent(Long studentId) {
         log.debug("Finding available tests for student: {}", studentId);
@@ -74,57 +75,8 @@ public class TestAvailabilityService {
         LocalDateTime now = LocalDateTime.now();
 
         return tests.stream()
-                .map(testEntity -> {
-                    StudentTestDto dto = new StudentTestDto();
-                    dto.setId(testEntity.getId());
-                    dto.setTitle(testEntity.getTitle());
-                    dto.setDescription(testEntity.getDescription());
-                    dto.setStartDate(testEntity.getStartDate());
-                    dto.setEndDate(testEntity.getEndDate());
-                    dto.setTimeLimit(testEntity.getTimeLimit());
-                    dto.setAllowNavigation(testEntity.getAllowNavigation());
-                    dto.setAssignmentCount(testEntity.getAssignmentEntities() != null ? testEntity.getAssignmentEntities().size() : 0);
-
-                    // Calculate time status
-                    if (testEntity.getEndDate().isBefore(now)) {
-                        dto.setTimeStatus("PAST");
-                    } else if (testEntity.getStartDate().isAfter(now)) {
-                        dto.setTimeStatus("UPCOMING");
-                    } else {
-                        dto.setTimeStatus("ACTIVE");
-                    }
-
-                    // Calculate attempt status
-                    TestAttemptEntity attempt = attemptMap.get(testEntity.getId());
-                    if (attempt == null) {
-                        dto.setAttemptStatus("NOT_STARTED");
-                    } else if (attempt.getIsCompleted()) {
-                        dto.setAttemptStatus("COMPLETED");
-                        dto.setAttemptId(attempt.getId());
-                        dto.setAttemptStartedAt(attempt.getStartedAt());
-                        dto.setAttemptFinishedAt(attempt.getFinishedAt());
-                        dto.setScore(attempt.getScore());
-                    } else {
-                        dto.setAttemptStatus("IN_PROGRESS");
-                        dto.setAttemptId(attempt.getId());
-                        dto.setAttemptStartedAt(attempt.getStartedAt());
-                    }
-
-                    // Calculate max score
-                    if (testEntity.getAssignmentEntities() != null) {
-                        float maxScore = (float) testEntity.getAssignmentEntities().stream()
-                                .mapToDouble(a -> a.getPoints() != null ? a.getPoints() : 0)
-                                .sum();
-                        dto.setMaxScore(maxScore);
-                    }
-
-                    // Creator name
-                    if (testEntity.getCreatedBy() != null) {
-                        dto.setCreatedByName(testEntity.getCreatedBy().getFullName());
-                    }
-
-                    return dto;
-                })
+                .map(testEntity -> studentTestDtoMapper.toStudentTestDto(
+                        testEntity, attemptMap.get(testEntity.getId()), now))
                 .filter(dto -> {
                     // Apply time status filter if provided
                     if (timeStatusFilter == null || timeStatusFilter.isEmpty() || "ALL".equalsIgnoreCase(timeStatusFilter)) {
