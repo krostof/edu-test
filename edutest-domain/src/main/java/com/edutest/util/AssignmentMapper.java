@@ -156,7 +156,7 @@ public class AssignmentMapper {
         api.setDescription(assignment.getDescription());
         api.setOrderNumber(assignment.getOrderNumber());
         if (assignment.getPoints() != null) {
-            api.setPoints(assignment.getPoints().intValue());
+            api.setPoints(assignment.getPoints());
         }
         return api;
     }
@@ -287,7 +287,7 @@ public class AssignmentMapper {
         entity.setTitle(domain.getTitle());
         entity.setDescription(domain.getDescription());
         entity.setOrderNumber(domain.getOrderNumber());
-        entity.setPoints(domain.getPoints() != null ? domain.getPoints().intValue() : null);
+        entity.setPoints(domain.getPoints());
         entity.setTestEntity(testEntity);
         entity.setCreatedAt(domain.getCreatedAt());
         entity.setUpdatedAt(domain.getUpdatedAt());
@@ -340,7 +340,7 @@ public class AssignmentMapper {
                 .title(entity.getTitle())
                 .description(entity.getDescription())
                 .orderNumber(entity.getOrderNumber())
-                .points(entity.getPoints() != null ? entity.getPoints().floatValue() : null)
+                .points(entity.getPoints())
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
                 .version(entity.getVersion())
@@ -362,7 +362,7 @@ public class AssignmentMapper {
                 .title(entity.getTitle())
                 .description(entity.getDescription())
                 .orderNumber(entity.getOrderNumber())
-                .points(entity.getPoints() != null ? entity.getPoints().floatValue() : null)
+                .points(entity.getPoints())
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
                 .version(entity.getVersion())
@@ -379,7 +379,7 @@ public class AssignmentMapper {
                 .title(entity.getTitle())
                 .description(entity.getDescription())
                 .orderNumber(entity.getOrderNumber())
-                .points(entity.getPoints() != null ? entity.getPoints().floatValue() : null)
+                .points(entity.getPoints())
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
                 .version(entity.getVersion())
@@ -405,7 +405,7 @@ public class AssignmentMapper {
                 .title(entity.getTitle())
                 .description(entity.getDescription())
                 .orderNumber(entity.getOrderNumber())
-                .points(entity.getPoints() != null ? entity.getPoints().floatValue() : null)
+                .points(entity.getPoints())
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
                 .version(entity.getVersion())

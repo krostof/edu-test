@@ -146,7 +146,7 @@ class TestSubmissionServiceTest {
         void shouldAutoGradeChoiceAnswers() {
             SingleChoiceAssignmentEntity singleChoiceAssignment = new SingleChoiceAssignmentEntity();
             singleChoiceAssignment.setId(1L);
-            singleChoiceAssignment.setPoints(10);
+            singleChoiceAssignment.setPoints(10f);
 
             SingleChoiceAnswerEntity singleChoiceAnswer = mock(SingleChoiceAnswerEntity.class);
             when(singleChoiceAnswer.getAssignmentEntity()).thenReturn(singleChoiceAssignment);
@@ -165,7 +165,7 @@ class TestSubmissionServiceTest {
         void shouldNotRegradeAlreadyGradedAnswers() {
             SingleChoiceAssignmentEntity assignment = new SingleChoiceAssignmentEntity();
             assignment.setId(1L);
-            assignment.setPoints(10);
+            assignment.setPoints(10f);
 
             SingleChoiceAnswerEntity answer = mock(SingleChoiceAnswerEntity.class);
             when(answer.getAssignmentEntity()).thenReturn(assignment);

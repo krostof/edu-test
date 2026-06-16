@@ -519,7 +519,8 @@ Assignment:
     orderNumber:
       type: integer
     points:
-      type: integer
+      type: number
+      format: float
 CodingAssignment:
   allOf:
     - $ref: '#/Assignment'
@@ -867,7 +868,8 @@ QuestionView:
         - OPEN_QUESTION
         - CODING
     points:
-      type: integer
+      type: number
+      format: float
     options:
       type: array
       items:

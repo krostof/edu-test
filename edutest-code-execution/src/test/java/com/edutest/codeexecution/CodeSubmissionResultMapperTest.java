@@ -30,7 +30,7 @@ class CodeSubmissionResultMapperTest {
         mapper = new CodeSubmissionResultMapper();
 
         assignment = new CodingAssignmentEntity();
-        assignment.setPoints(10);
+        assignment.setPoints(10f);
 
         tc1 = newTestCase(1L);
         tc2 = newTestCase(2L);

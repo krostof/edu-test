@@ -80,7 +80,7 @@ class TestAttemptStateIntegrationTest extends BaseIntegrationTest {
             assignment.setTitle("Question " + i);
             assignment.setDescription("Description for question " + i);
             assignment.setOrderNumber(i);
-            assignment.setPoints(10);
+            assignment.setPoints(10f);
             assignment.setTestEntity(testEntity);
             assignment.setOptions(new ArrayList<>());
 
@@ -161,7 +161,7 @@ class TestAttemptStateIntegrationTest extends BaseIntegrationTest {
                 .andExpect(jsonPath("$.totalQuestions").value(3))
                 .andExpect(jsonPath("$.title").value("Question 1"))
                 .andExpect(jsonPath("$.assignmentType").value("SINGLE_CHOICE"))
-                .andExpect(jsonPath("$.points").value(10))
+                .andExpect(jsonPath("$.points").value(10.0))
                 .andExpect(jsonPath("$.options").isArray())
                 .andExpect(jsonPath("$.options", hasSize(4)))
                 .andExpect(jsonPath("$.previousAnswer").doesNotExist());

@@ -119,8 +119,8 @@ public class TestEntity extends BaseEntity {
     }
 
     public int getTotalPoints() {
-        return assignmentEntities.stream()
-                .mapToInt(AssignmentEntity::getPoints)
+        return (int) assignmentEntities.stream()
+                .mapToDouble(AssignmentEntity::getPoints)
                 .sum();
     }
 

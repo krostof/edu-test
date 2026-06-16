@@ -85,7 +85,7 @@ class CodeRunPreviewServiceTest {
         codingAssignment = new CodingAssignmentEntity();
         codingAssignment.setId(5L);
         codingAssignment.setTestEntity(testEntity);
-        codingAssignment.setPoints(10);
+        codingAssignment.setPoints(10f);
 
         submission = CodeSubmissionEntity.builder()
                 .assignment(codingAssignment)

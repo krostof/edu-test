@@ -94,7 +94,7 @@ class AnswerCommandServiceTest {
         assignmentEntity.setId(5L);
         assignmentEntity.setTestEntity(testEntity);
         assignmentEntity.setTitle("Question 1");
-        assignmentEntity.setPoints(10);
+        assignmentEntity.setPoints(10f);
 
         optionEntity = new ChoiceOptionEntity();
         optionEntity.setId(50L);

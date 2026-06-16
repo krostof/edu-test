@@ -75,7 +75,7 @@ class TestNavigationRestrictionsIntegrationTest extends BaseIntegrationTest {
             assignment.setTitle("Question " + i);
             assignment.setDescription("Description for question " + i);
             assignment.setOrderNumber(i);
-            assignment.setPoints(10);
+            assignment.setPoints(10f);
             assignment.setTestEntity(testEntity);
             assignment.setOptions(new ArrayList<>());
 

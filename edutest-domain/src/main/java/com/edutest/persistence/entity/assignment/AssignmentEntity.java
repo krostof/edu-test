@@ -25,7 +25,7 @@ public abstract class AssignmentEntity extends BaseEntity {
     private Integer orderNumber;
 
     @Column(name = "points", nullable = false)
-    private Integer points;
+    private Float points;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "test_id", nullable = false)

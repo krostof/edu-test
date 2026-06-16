@@ -87,7 +87,7 @@ class ManualGradingServiceCodingTest {
         assignment.setId(5L);
         assignment.setTestEntity(testEntity);
         assignment.setTitle("Reverse a string");
-        assignment.setPoints(10);
+        assignment.setPoints(10f);
 
         submission = CodeSubmissionEntity.builder()
                 .assignment(assignment)
@@ -208,7 +208,7 @@ class ManualGradingServiceCodingTest {
 
         assertThatThrownBy(() -> service.gradeAnswer(1L, 10L, 5L, request))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("max points (10)");
+                .hasMessageContaining("max points (10.0)");
         verify(codeSubmissionRepository, never()).save(any());
     }
 

@@ -18,7 +18,7 @@ public class QuestionViewDto {
     private String title;
     private String description;
     private String assignmentType;
-    private Integer points;
+    private Float points;
     private List<QuestionOptionDto> options;
     private PreviousAnswerDto previousAnswer;
 

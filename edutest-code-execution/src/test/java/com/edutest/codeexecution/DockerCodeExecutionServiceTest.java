@@ -46,7 +46,7 @@ class DockerCodeExecutionServiceTest {
         tc1.setId(1L);
 
         assignment = new CodingAssignmentEntity();
-        assignment.setPoints(10);
+        assignment.setPoints(10f);
         assignment.setTimeLimitMs(2_000);
         assignment.setMemoryLimitMb(128);
         assignment.setTestCases(new ArrayList<>(List.of(tc1)));
