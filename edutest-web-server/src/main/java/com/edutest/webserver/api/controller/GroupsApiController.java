@@ -3,7 +3,7 @@ package com.edutest.webserver.api.controller;
 import com.edutest.api.GroupsApi;
 import com.edutest.api.model.*;
 import com.edutest.domain.group.StudentGroup;
-import com.edutest.persistance.entity.user.UserEntity;
+import com.edutest.persistence.entity.user.UserEntity;
 import com.edutest.service.groupservice.StudentGroupService;
 import com.edutest.util.StudentGroupMapper;
 import com.edutest.commons.SecurityContextHelper;

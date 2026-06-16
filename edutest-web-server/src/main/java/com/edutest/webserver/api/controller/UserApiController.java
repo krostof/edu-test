@@ -5,7 +5,7 @@ import com.edutest.api.model.UpdateProfileRequest;
 import com.edutest.api.model.UserProfile;
 import com.edutest.commons.SecurityContextHelper;
 import com.edutest.domain.user.User;
-import com.edutest.persistance.entity.user.UserEntity;
+import com.edutest.persistence.entity.user.UserEntity;
 import com.edutest.service.userservice.UserService;
 import com.edutest.util.UserMapper;
 import lombok.RequiredArgsConstructor;

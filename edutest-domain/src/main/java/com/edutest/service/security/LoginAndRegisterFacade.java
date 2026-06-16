@@ -1,9 +1,9 @@
 package com.edutest.service.security;
 
 import com.edutest.api.model.UserSecurity;
-import com.edutest.persistance.entity.user.UserEntity;
-import com.edutest.persistance.entity.user.UserEntityRole;
-import com.edutest.persistance.repository.UserRepository;
+import com.edutest.persistence.entity.user.UserEntity;
+import com.edutest.persistence.entity.user.UserEntityRole;
+import com.edutest.persistence.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;

@@ -1,9 +1,9 @@
 package com.edutest.domain.code;
 
 
-import com.edutest.persistance.entity.code.CompilationStatusEnum;
-import com.edutest.persistance.entity.code.ExecutionStatusEnum;
-import com.edutest.persistance.entity.test.TestCaseResultEntity;
+import com.edutest.persistence.entity.code.CompilationStatusEnum;
+import com.edutest.persistence.entity.code.ExecutionStatusEnum;
+import com.edutest.persistence.entity.test.TestCaseResultEntity;
 import lombok.*;
 
 import java.time.LocalDateTime;

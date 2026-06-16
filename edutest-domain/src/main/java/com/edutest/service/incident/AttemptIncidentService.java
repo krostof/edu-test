@@ -2,11 +2,11 @@ package com.edutest.service.incident;
 
 import com.edutest.dto.AttemptIncidentDto;
 import com.edutest.dto.RecordIncidentRequestDto;
-import com.edutest.persistance.entity.test.AttemptIncidentEntity;
-import com.edutest.persistance.entity.test.IncidentTypeEnum;
-import com.edutest.persistance.entity.test.TestAttemptEntity;
-import com.edutest.persistance.repository.AttemptIncidentJpaRepository;
-import com.edutest.persistance.repository.TestAttemptJpaRepository;
+import com.edutest.persistence.entity.test.AttemptIncidentEntity;
+import com.edutest.persistence.entity.test.IncidentTypeEnum;
+import com.edutest.persistence.entity.test.TestAttemptEntity;
+import com.edutest.persistence.repository.AttemptIncidentJpaRepository;
+import com.edutest.persistence.repository.TestAttemptJpaRepository;
 import com.edutest.service.attempt.AttemptAccessValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

@@ -3,8 +3,8 @@ package com.edutest.util;
 import com.edutest.api.model.StudentGroupDetails;
 import com.edutest.domain.group.StudentGroup;
 import com.edutest.domain.user.User;
-import com.edutest.persistance.entity.group.StudentGroupEntity;
-import com.edutest.persistance.entity.user.UserEntity;
+import com.edutest.persistence.entity.group.StudentGroupEntity;
+import com.edutest.persistence.entity.user.UserEntity;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

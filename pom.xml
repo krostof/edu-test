@@ -125,7 +125,7 @@
                         <!-- DTOs, entities (Lombok-generated), generated OpenAPI models -->
                         <exclude>com/edutest/api/model/**</exclude>
                         <exclude>com/edutest/dto/**</exclude>
-                        <exclude>com/edutest/persistance/entity/**</exclude>
+                        <exclude>com/edutest/persistence/entity/**</exclude>
                         <exclude>**/*Application.class</exclude>
                     </excludes>
                 </configuration>

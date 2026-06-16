@@ -3,8 +3,8 @@ package com.edutest.service.security;
 import com.edutest.api.model.UserProfile;
 import com.edutest.api.model.UserRole;
 import com.edutest.api.model.UserSecurity;
-import com.edutest.persistance.entity.user.UserEntity;
-import com.edutest.persistance.entity.user.UserEntityRole;
+import com.edutest.persistence.entity.user.UserEntity;
+import com.edutest.persistence.entity.user.UserEntityRole;
 import org.springframework.stereotype.Component;
 
 import java.time.ZoneOffset;

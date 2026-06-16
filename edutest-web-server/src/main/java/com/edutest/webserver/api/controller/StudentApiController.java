@@ -3,7 +3,7 @@ package com.edutest.webserver.api.controller;
 import com.edutest.api.StudentApi;
 import com.edutest.api.model.StudentTestResponse;
 import com.edutest.dto.StudentTestDto;
-import com.edutest.persistance.entity.user.UserEntity;
+import com.edutest.persistence.entity.user.UserEntity;
 import com.edutest.service.testservice.TestService;
 import com.edutest.util.TestMapper;
 import com.edutest.commons.SecurityContextHelper;

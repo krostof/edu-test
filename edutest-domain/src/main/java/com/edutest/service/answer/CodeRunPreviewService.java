@@ -1,11 +1,11 @@
 package com.edutest.service.answer;
 
 import com.edutest.dto.RunStatusDto;
-import com.edutest.persistance.entity.assigment.AssignmentEntity;
-import com.edutest.persistance.entity.assigment.AssignmentType;
-import com.edutest.persistance.entity.code.CodeSubmissionEntity;
-import com.edutest.persistance.entity.test.TestAttemptEntity;
-import com.edutest.persistance.repository.CodeSubmissionJpaRepository;
+import com.edutest.persistence.entity.assignment.AssignmentEntity;
+import com.edutest.persistence.entity.assignment.AssignmentType;
+import com.edutest.persistence.entity.code.CodeSubmissionEntity;
+import com.edutest.persistence.entity.test.TestAttemptEntity;
+import com.edutest.persistence.repository.CodeSubmissionJpaRepository;
 import com.edutest.service.codeexecution.AsyncCodeRunService;
 import com.edutest.service.codeexecution.CodeRunJobRegistry;
 import lombok.RequiredArgsConstructor;

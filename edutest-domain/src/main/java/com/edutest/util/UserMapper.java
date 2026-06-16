@@ -2,12 +2,12 @@ package com.edutest.util;
 
 import com.edutest.api.model.CreateStudentRequest;
 import com.edutest.api.model.CreateTeacherRequest;
-import com.edutest.api.model.UserPageResponse;
+    import com.edutest.api.model.UserPageResponse;
 import com.edutest.api.model.UserProfile;
 import com.edutest.domain.user.User;
 import com.edutest.domain.user.UserRole;
-import com.edutest.persistance.entity.user.UserEntity;
-import com.edutest.persistance.entity.user.UserEntityRole;
+import com.edutest.persistence.entity.user.UserEntity;
+import com.edutest.persistence.entity.user.UserEntityRole;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 

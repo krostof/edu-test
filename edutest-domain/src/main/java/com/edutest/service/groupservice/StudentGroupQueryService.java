@@ -1,10 +1,10 @@
 package com.edutest.service.groupservice;
 
 import com.edutest.domain.group.StudentGroup;
-import com.edutest.persistance.entity.user.UserEntity;
-import com.edutest.persistance.repository.StudentGroupJpaRepository;
+import com.edutest.persistence.entity.user.UserEntity;
+import com.edutest.persistence.repository.StudentGroupJpaRepository;
 import com.edutest.domain.user.User;
-import com.edutest.persistance.repository.UserRepository;
+import com.edutest.persistence.repository.UserRepository;
 import com.edutest.util.StudentGroupMapper;
 import com.edutest.util.UserMapper;
 import lombok.RequiredArgsConstructor;

@@ -1,6 +1,6 @@
 package com.edutest.service.attempt;
 
-import com.edutest.persistance.entity.test.TestAttemptEntity;
+import com.edutest.persistence.entity.test.TestAttemptEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Component;
 

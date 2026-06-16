@@ -1,12 +1,12 @@
 package com.edutest.service.answer;
 
 import com.edutest.dto.AnswerDto;
-import com.edutest.persistance.entity.assigment.AssignmentEntity;
-import com.edutest.persistance.entity.assigment.AssignmentType;
-import com.edutest.persistance.entity.assigment.common.AssignmentAnswerEntity;
-import com.edutest.persistance.entity.code.CodeSubmissionEntity;
-import com.edutest.persistance.repository.AssignmentAnswerJpaRepository;
-import com.edutest.persistance.repository.CodeSubmissionJpaRepository;
+import com.edutest.persistence.entity.assignment.AssignmentEntity;
+import com.edutest.persistence.entity.assignment.AssignmentType;
+import com.edutest.persistence.entity.assignment.common.AssignmentAnswerEntity;
+import com.edutest.persistence.entity.code.CodeSubmissionEntity;
+import com.edutest.persistence.repository.AssignmentAnswerJpaRepository;
+import com.edutest.persistence.repository.CodeSubmissionJpaRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

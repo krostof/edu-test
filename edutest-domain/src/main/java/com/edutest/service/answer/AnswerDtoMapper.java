@@ -2,13 +2,13 @@ package com.edutest.service.answer;
 
 import com.edutest.dto.AnswerDto;
 import com.edutest.dto.TestCaseResultDto;
-import com.edutest.persistance.entity.test.TestCaseResultEntity;
-import com.edutest.persistance.entity.assigment.AssignmentType;
-import com.edutest.persistance.entity.assigment.common.AssignmentAnswerEntity;
-import com.edutest.persistance.entity.assigment.multiplechoice.MultipleChoiceAnswerEntity;
-import com.edutest.persistance.entity.assigment.openquestion.OpenQuestionAnswerEntity;
-import com.edutest.persistance.entity.assigment.singlechoice.SingleChoiceAnswerEntity;
-import com.edutest.persistance.entity.code.CodeSubmissionEntity;
+import com.edutest.persistence.entity.test.TestCaseResultEntity;
+import com.edutest.persistence.entity.assignment.AssignmentType;
+import com.edutest.persistence.entity.assignment.common.AssignmentAnswerEntity;
+import com.edutest.persistence.entity.assignment.multiplechoice.MultipleChoiceAnswerEntity;
+import com.edutest.persistence.entity.assignment.openquestion.OpenQuestionAnswerEntity;
+import com.edutest.persistence.entity.assignment.singlechoice.SingleChoiceAnswerEntity;
+import com.edutest.persistence.entity.code.CodeSubmissionEntity;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

@@ -1,7 +1,7 @@
 package com.edutest.service.groupservice;
 
 import com.edutest.domain.group.StudentGroup;
-import com.edutest.persistance.entity.user.UserEntity;
+import com.edutest.persistence.entity.user.UserEntity;
 import com.edutest.domain.user.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

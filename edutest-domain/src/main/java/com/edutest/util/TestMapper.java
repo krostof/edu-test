@@ -7,10 +7,10 @@ import com.edutest.dto.QuestionOptionDto;
 import com.edutest.dto.QuestionViewDto;
 import com.edutest.dto.StudentTestDto;
 import com.edutest.dto.TestAttemptStateDto;
-import com.edutest.persistance.entity.test.TestAttemptEntity;
-import com.edutest.persistance.entity.test.TestEntity;
-import com.edutest.persistance.entity.user.UserEntity;
-import com.edutest.persistance.repository.UserRepository;
+import com.edutest.persistence.entity.test.TestAttemptEntity;
+import com.edutest.persistence.entity.test.TestEntity;
+import com.edutest.persistence.entity.user.UserEntity;
+import com.edutest.persistence.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

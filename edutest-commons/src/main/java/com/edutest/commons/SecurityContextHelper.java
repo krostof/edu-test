@@ -1,7 +1,7 @@
 package com.edutest.commons;
 
-import com.edutest.persistance.entity.user.UserEntity;
-import com.edutest.persistance.repository.UserRepository;
+import com.edutest.persistence.entity.user.UserEntity;
+import com.edutest.persistence.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;

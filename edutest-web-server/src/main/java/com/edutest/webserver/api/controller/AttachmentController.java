@@ -2,8 +2,8 @@ package com.edutest.webserver.api.controller;
 
 import com.edutest.commons.SecurityContextHelper;
 import com.edutest.dto.AttachmentDto;
-import com.edutest.persistance.entity.attachment.AttachmentEntity;
-import com.edutest.persistance.entity.user.UserEntity;
+import com.edutest.persistence.entity.attachment.AttachmentEntity;
+import com.edutest.persistence.entity.user.UserEntity;
 import com.edutest.service.attachment.AttachmentService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

@@ -1,8 +1,8 @@
 package com.edutest.service.testservice;
 
 import com.edutest.dto.StudentTestDto;
-import com.edutest.persistance.entity.test.TestAttemptEntity;
-import com.edutest.persistance.entity.test.TestEntity;
+import com.edutest.persistence.entity.test.TestAttemptEntity;
+import com.edutest.persistence.entity.test.TestEntity;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;

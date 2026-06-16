@@ -2,12 +2,12 @@ package com.edutest.service.userservice;
 
 import com.edutest.domain.user.User;
 import com.edutest.domain.user.UserRole;
-import com.edutest.persistance.entity.group.StudentGroupEntity;
-import com.edutest.persistance.entity.user.UserEntity;
-import com.edutest.persistance.entity.user.UserEntityRole;
-import com.edutest.persistance.repository.StudentGroupJpaRepository;
-import com.edutest.persistance.repository.TestRepository;
-import com.edutest.persistance.repository.UserRepository;
+import com.edutest.persistence.entity.group.StudentGroupEntity;
+import com.edutest.persistence.entity.user.UserEntity;
+import com.edutest.persistence.entity.user.UserEntityRole;
+import com.edutest.persistence.repository.StudentGroupJpaRepository;
+import com.edutest.persistence.repository.TestRepository;
+import com.edutest.persistence.repository.UserRepository;
 import com.edutest.util.UserMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

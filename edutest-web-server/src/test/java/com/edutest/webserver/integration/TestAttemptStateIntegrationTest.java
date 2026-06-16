@@ -1,14 +1,14 @@
 package com.edutest.webserver.integration;
 
-import com.edutest.persistance.entity.assigment.singlechoice.SingleChoiceAssignmentEntity;
-import com.edutest.persistance.entity.assigment.common.ChoiceOptionEntity;
-import com.edutest.persistance.entity.group.StudentGroupEntity;
-import com.edutest.persistance.entity.test.TestAttemptEntity;
-import com.edutest.persistance.entity.test.TestEntity;
-import com.edutest.persistance.repository.TestRepository;
-import com.edutest.persistance.repository.StudentGroupJpaRepository;
-import com.edutest.persistance.repository.AssignmentJpaRepository;
-import com.edutest.persistance.repository.TestAttemptJpaRepository;
+import com.edutest.persistence.entity.assignment.singlechoice.SingleChoiceAssignmentEntity;
+import com.edutest.persistence.entity.assignment.common.ChoiceOptionEntity;
+import com.edutest.persistence.entity.group.StudentGroupEntity;
+import com.edutest.persistence.entity.test.TestAttemptEntity;
+import com.edutest.persistence.entity.test.TestEntity;
+import com.edutest.persistence.repository.TestRepository;
+import com.edutest.persistence.repository.StudentGroupJpaRepository;
+import com.edutest.persistence.repository.AssignmentJpaRepository;
+import com.edutest.persistence.repository.TestAttemptJpaRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

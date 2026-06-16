@@ -1,13 +1,13 @@
 package com.edutest.service.teacher;
 
-import com.edutest.persistance.entity.assigment.AssignmentEntity;
-import com.edutest.persistance.entity.assigment.AssignmentType;
-import com.edutest.persistance.entity.assigment.common.AssignmentAnswerEntity;
-import com.edutest.persistance.entity.code.CodeSubmissionEntity;
-import com.edutest.persistance.entity.test.TestAttemptEntity;
-import com.edutest.persistance.entity.test.TestEntity;
-import com.edutest.persistance.entity.user.UserEntity;
-import com.edutest.persistance.repository.*;
+import com.edutest.persistence.entity.assignment.AssignmentEntity;
+import com.edutest.persistence.entity.assignment.AssignmentType;
+import com.edutest.persistence.entity.assignment.common.AssignmentAnswerEntity;
+import com.edutest.persistence.entity.code.CodeSubmissionEntity;
+import com.edutest.persistence.entity.test.TestAttemptEntity;
+import com.edutest.persistence.entity.test.TestEntity;
+import com.edutest.persistence.entity.user.UserEntity;
+import com.edutest.persistence.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

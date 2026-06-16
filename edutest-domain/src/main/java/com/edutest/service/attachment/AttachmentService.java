@@ -1,12 +1,12 @@
 package com.edutest.service.attachment;
 
-import com.edutest.persistance.entity.attachment.AttachmentEntity;
-import com.edutest.persistance.entity.test.TestAttemptEntity;
-import com.edutest.persistance.entity.user.UserEntity;
-import com.edutest.persistance.repository.AssignmentJpaRepository;
-import com.edutest.persistance.repository.AttachmentRepository;
-import com.edutest.persistance.repository.TestAttemptJpaRepository;
-import com.edutest.persistance.repository.UserRepository;
+import com.edutest.persistence.entity.attachment.AttachmentEntity;
+import com.edutest.persistence.entity.test.TestAttemptEntity;
+import com.edutest.persistence.entity.user.UserEntity;
+import com.edutest.persistence.repository.AssignmentJpaRepository;
+import com.edutest.persistence.repository.AttachmentRepository;
+import com.edutest.persistence.repository.TestAttemptJpaRepository;
+import com.edutest.persistence.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

@@ -1,11 +1,11 @@
 package com.edutest.service.testservice;
 
 import com.edutest.domain.test.Test;
-import com.edutest.persistance.entity.test.TestEntity;
-import com.edutest.persistance.entity.user.UserEntity;
-import com.edutest.persistance.repository.StudentGroupJpaRepository;
-import com.edutest.persistance.repository.TestRepository;
-import com.edutest.persistance.repository.UserRepository;
+import com.edutest.persistence.entity.test.TestEntity;
+import com.edutest.persistence.entity.user.UserEntity;
+import com.edutest.persistence.repository.StudentGroupJpaRepository;
+import com.edutest.persistence.repository.TestRepository;
+import com.edutest.persistence.repository.UserRepository;
 import com.edutest.util.TestMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

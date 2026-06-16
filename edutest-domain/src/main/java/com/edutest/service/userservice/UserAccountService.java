@@ -1,8 +1,8 @@
 package com.edutest.service.userservice;
 
 import com.edutest.api.model.UserProfile;
-import com.edutest.persistance.entity.user.UserEntity;
-import com.edutest.persistance.repository.UserRepository;
+import com.edutest.persistence.entity.user.UserEntity;
+import com.edutest.persistence.repository.UserRepository;
 import com.edutest.util.UserMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

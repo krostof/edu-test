@@ -1,9 +1,9 @@
 package com.edutest.service.answer;
 
-import com.edutest.persistance.entity.assigment.AssignmentEntity;
-import com.edutest.persistance.entity.test.TestAttemptEntity;
-import com.edutest.persistance.repository.AssignmentJpaRepository;
-import com.edutest.persistance.repository.TestAttemptJpaRepository;
+import com.edutest.persistence.entity.assignment.AssignmentEntity;
+import com.edutest.persistence.entity.test.TestAttemptEntity;
+import com.edutest.persistence.repository.AssignmentJpaRepository;
+import com.edutest.persistence.repository.TestAttemptJpaRepository;
 import com.edutest.service.attempt.AttemptAccessValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

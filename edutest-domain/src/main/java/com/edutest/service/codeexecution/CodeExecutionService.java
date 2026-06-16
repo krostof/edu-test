@@ -1,7 +1,7 @@
 package com.edutest.service.codeexecution;
 
 import com.edutest.dto.AnswerDto;
-import com.edutest.persistance.entity.code.CodeSubmissionEntity;
+import com.edutest.persistence.entity.code.CodeSubmissionEntity;
 
 /**
  * Single seam between core domain and the {@code edutest-code-execution} module.

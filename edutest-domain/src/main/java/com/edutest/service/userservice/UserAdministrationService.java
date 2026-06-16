@@ -2,11 +2,11 @@ package com.edutest.service.userservice;
 
 import com.edutest.api.model.*;
 import com.edutest.dto.BatchOperationResult;
-import com.edutest.persistance.entity.user.UserEntity;
-import com.edutest.persistance.entity.user.UserEntityRole;
-import com.edutest.persistance.repository.TestAttemptJpaRepository;
-import com.edutest.persistance.repository.TestRepository;
-import com.edutest.persistance.repository.UserRepository;
+import com.edutest.persistence.entity.user.UserEntity;
+import com.edutest.persistence.entity.user.UserEntityRole;
+import com.edutest.persistence.repository.TestAttemptJpaRepository;
+import com.edutest.persistence.repository.TestRepository;
+import com.edutest.persistence.repository.UserRepository;
 import com.edutest.util.UserMapper;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;

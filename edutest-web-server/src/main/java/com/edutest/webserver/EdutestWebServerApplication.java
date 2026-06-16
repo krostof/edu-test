@@ -9,8 +9,8 @@ import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 
 @SpringBootApplication
 @ComponentScan(basePackages = "com.edutest")
-@EnableJpaRepositories(basePackages = "com.edutest.persistance.repository")
-@EntityScan(basePackages = "com.edutest.persistance.entity")
+@EnableJpaRepositories(basePackages = "com.edutest.persistence.repository")
+@EntityScan(basePackages = "com.edutest.persistence.entity")
 @EnableJpaAuditing
 public class EdutestWebServerApplication {
 

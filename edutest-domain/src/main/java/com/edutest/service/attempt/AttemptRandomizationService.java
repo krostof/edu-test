@@ -1,10 +1,10 @@
 package com.edutest.service.attempt;
 
-import com.edutest.persistance.entity.assigment.AssignmentEntity;
-import com.edutest.persistance.entity.assigment.multiplechoice.MultipleChoiceAssignmentEntity;
-import com.edutest.persistance.entity.assigment.singlechoice.SingleChoiceAssignmentEntity;
-import com.edutest.persistance.entity.test.TestAttemptEntity;
-import com.edutest.persistance.entity.test.TestEntity;
+import com.edutest.persistence.entity.assignment.AssignmentEntity;
+import com.edutest.persistence.entity.assignment.multiplechoice.MultipleChoiceAssignmentEntity;
+import com.edutest.persistence.entity.assignment.singlechoice.SingleChoiceAssignmentEntity;
+import com.edutest.persistence.entity.test.TestAttemptEntity;
+import com.edutest.persistence.entity.test.TestEntity;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
