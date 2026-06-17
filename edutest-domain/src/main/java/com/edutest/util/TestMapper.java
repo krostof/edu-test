@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
 public class TestMapper {
 
     private final UserMapper userMapper;
-    private final AssignmentMapper assignmentMapper;
+    private final AssignmentApiMapper assignmentApiMapper;
     private final UserRepository userRepository;
 
     /**
@@ -122,7 +122,7 @@ public class TestMapper {
 
         if (domain.getAssignments() != null) {
             details.setAssignments(domain.getAssignments().stream()
-                    .map(assignmentMapper::toApiAssignment)
+                    .map(assignmentApiMapper::toApiAssignment)
                     .collect(Collectors.toList()));
         }
 

@@ -1,8 +1,5 @@
 package com.edutest.domain.assignment.openquestion;
 
-import com.edutest.domain.assignment.common.AssignmentAnswer;
-import jakarta.persistence.DiscriminatorValue;
-import jakarta.persistence.PreUpdate;
 import lombok.*;
 
 import java.time.LocalDateTime;

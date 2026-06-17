@@ -13,7 +13,7 @@ import com.edutest.persistence.entity.assignment.AssignmentEntity;
 import com.edutest.persistence.entity.test.TestEntity;
 import com.edutest.persistence.repository.AssignmentJpaRepository;
 import com.edutest.persistence.repository.TestRepository;
-import com.edutest.util.AssignmentMapper;
+import com.edutest.util.AssignmentEntityMapper;
 import com.edutest.util.TestMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,7 +30,7 @@ import java.util.List;
 public class AssignmentCommandService {
 
     private final AssignmentJpaRepository assignmentJpaRepository;
-    private final AssignmentMapper assignmentMapper;
+    private final AssignmentEntityMapper assignmentEntityMapper;
     private final TestRepository testRepository;
     private final TestMapper testMapper;
     private final AssignmentQueryService assignmentQueryService;
@@ -326,8 +326,8 @@ public class AssignmentCommandService {
         TestEntity testEntity = assignment.getTestId() != null
                 ? testRepository.getReferenceById(assignment.getTestId())
                 : null;
-        AssignmentEntity savedEntity = assignmentJpaRepository.save(assignmentMapper.toEntity(assignment, testEntity));
-        return assignmentMapper.toDomain(savedEntity);
+        AssignmentEntity savedEntity = assignmentJpaRepository.save(assignmentEntityMapper.toEntity(assignment, testEntity));
+        return assignmentEntityMapper.toDomain(savedEntity);
     }
 
     private Assignment createDuplicateAssignment(Assignment original, Integer newOrderNumber) {

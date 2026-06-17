@@ -5,7 +5,7 @@ import com.edutest.domain.assignment.AssignmentType;
 import com.edutest.domain.assignment.ValidationResult;
 import com.edutest.persistence.entity.assignment.AssignmentEntity;
 import com.edutest.persistence.repository.AssignmentJpaRepository;
-import com.edutest.util.AssignmentMapper;
+import com.edutest.util.AssignmentEntityMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -22,42 +22,42 @@ import java.util.List;
 public class AssignmentQueryService {
 
     private final AssignmentJpaRepository assignmentJpaRepository;
-    private final AssignmentMapper assignmentMapper;
+    private final AssignmentEntityMapper assignmentEntityMapper;
 
     public Assignment findById(Long id) {
         log.debug("Finding assignment by id: {}", id);
         return assignmentJpaRepository.findById(id)
-                .map(assignmentMapper::toDomain)
+                .map(assignmentEntityMapper::toDomain)
                 .orElseThrow(() -> new IllegalArgumentException("Assignment not found with id: " + id));
     }
 
     public List<Assignment> findByTestId(Long testId) {
         log.debug("Finding assignments by test id: {}", testId);
         return assignmentJpaRepository.findByTestEntityIdOrderByOrderNumber(testId).stream()
-                .map(assignmentMapper::toDomain)
+                .map(assignmentEntityMapper::toDomain)
                 .toList();
     }
 
     public List<Assignment> findByTestIdAndType(Long testId, AssignmentType type) {
         log.debug("Finding assignments by test id: {} and type: {}", testId, type);
-        Class<? extends AssignmentEntity> entityClass = assignmentMapper.entityClassFor(type);
+        Class<? extends AssignmentEntity> entityClass = assignmentEntityMapper.entityClassFor(type);
         return assignmentJpaRepository.findByTestEntityIdOrderByOrderNumber(testId).stream()
                 .filter(entity -> entity.getClass().equals(entityClass))
-                .map(assignmentMapper::toDomain)
+                .map(assignmentEntityMapper::toDomain)
                 .toList();
     }
 
     public Page<Assignment> findByType(AssignmentType type, Pageable pageable) {
         log.debug("Finding assignments by type: {} with pagination", type);
-        Class<? extends AssignmentEntity> entityClass = assignmentMapper.entityClassFor(type);
+        Class<? extends AssignmentEntity> entityClass = assignmentEntityMapper.entityClassFor(type);
         return assignmentJpaRepository.findByType(entityClass, pageable)
-                .map(assignmentMapper::toDomain);
+                .map(assignmentEntityMapper::toDomain);
     }
 
     public Page<Assignment> searchAssignments(String searchTerm, Pageable pageable) {
         log.debug("Searching assignments with term: {}", searchTerm);
         return assignmentJpaRepository.findByTitleOrDescriptionContaining(searchTerm, pageable)
-                .map(assignmentMapper::toDomain);
+                .map(assignmentEntityMapper::toDomain);
     }
 
     public ValidationResult validateAnswer(Long assignmentId, String answer) {
@@ -81,6 +81,6 @@ public class AssignmentQueryService {
     }
 
     public long countByType(AssignmentType type) {
-        return assignmentJpaRepository.countByType(assignmentMapper.entityClassFor(type));
+        return assignmentJpaRepository.countByType(assignmentEntityMapper.entityClassFor(type));
     }
 }
