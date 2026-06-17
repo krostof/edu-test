@@ -7,6 +7,7 @@ import com.edutest.persistence.entity.group.StudentGroupEntity;
 import com.edutest.persistence.entity.user.UserEntity;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.SQLRestriction;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -19,6 +20,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@SQLRestriction("deleted_at IS NULL")
 public class TestEntity extends BaseEntity {
 
     @Column(name = "title", nullable = false, length = 200)
@@ -43,6 +45,9 @@ public class TestEntity extends BaseEntity {
     @Column(name = "randomize_order", nullable = false)
     @Builder.Default
     private Boolean randomizeOrder = false;
+
+    @Column(name = "deleted_at")
+    private LocalDateTime deletedAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by", nullable = false)

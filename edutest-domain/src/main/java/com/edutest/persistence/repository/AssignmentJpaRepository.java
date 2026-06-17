@@ -19,6 +19,11 @@ import java.util.Optional;
 @Repository
 public interface AssignmentJpaRepository extends JpaRepository<AssignmentEntity, Long> {
 
+    // JPQL override so @SQLRestriction("deleted_at IS NULL") applies to fetch-by-id as well
+    // (find() by primary key bypasses it). Soft-deleted assignments stay hidden everywhere.
+    @Query("SELECT a FROM AssignmentEntity a WHERE a.id = :id")
+    Optional<AssignmentEntity> findById(@Param("id") Long id);
+
     List<AssignmentEntity> findByTestEntity(TestEntity testEntity);
 
     List<AssignmentEntity> findByTestEntityOrderByOrderNumber(TestEntity testEntity);

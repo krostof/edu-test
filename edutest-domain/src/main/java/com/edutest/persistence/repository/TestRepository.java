@@ -20,7 +20,8 @@ import java.util.Optional;
 @Repository
 public interface TestRepository extends JpaRepository<TestEntity, Long> {
 
-    Optional<TestEntity> findById(Long id);
+    @Query("SELECT t FROM TestEntity t WHERE t.id = :id")
+    Optional<TestEntity> findById(@Param("id") Long id);
 
     List<TestEntity> findAll();
 
@@ -47,6 +48,7 @@ public interface TestRepository extends JpaRepository<TestEntity, Long> {
             "JOIN student_groups sg ON tg.group_id = sg.id " +
             "JOIN users u ON u.student_group_id = sg.id " +
             "WHERE u.id = :studentId " +
+            "AND t.deleted_at IS NULL " +
             "AND t.start_date <= CURRENT_TIMESTAMP " +
             "AND t.end_date >= CURRENT_TIMESTAMP", nativeQuery = true)
     List<TestEntity> findAvailableTestsForStudent(@Param("studentId") Long studentId);
@@ -56,6 +58,7 @@ public interface TestRepository extends JpaRepository<TestEntity, Long> {
             "JOIN student_groups sg ON tg.group_id = sg.id " +
             "JOIN users u ON u.student_group_id = sg.id " +
             "WHERE u.id = :studentId " +
+            "AND t.deleted_at IS NULL " +
             "ORDER BY t.start_date DESC", nativeQuery = true)
     List<TestEntity> findAllTestsForStudent(@Param("studentId") Long studentId);
 

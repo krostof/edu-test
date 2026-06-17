@@ -301,8 +301,8 @@ class TestCommandServiceTest {
     class DeleteTestTests {
 
         @org.junit.jupiter.api.Test
-        @DisplayName("Should delete test when no attempts exist")
-        void shouldDeleteTestWhenNoAttempts() {
+        @DisplayName("Should soft-delete test when no attempts exist")
+        void shouldSoftDeleteTestWhenNoAttempts() {
             // Given
             testEntity.setAttempts(new ArrayList<>());
             when(testRepository.findById(100L)).thenReturn(Optional.of(testEntity));
@@ -311,22 +311,26 @@ class TestCommandServiceTest {
             testCommandService.deleteTest(100L);
 
             // Then
-            verify(testRepository).deleteById(100L);
+            assertThat(testEntity.getDeletedAt()).isNotNull();
+            verify(testRepository).save(testEntity);
         }
 
         @org.junit.jupiter.api.Test
-        @DisplayName("Should throw exception when test has attempts")
-        void shouldThrowExceptionWhenTestHasAttempts() {
+        @DisplayName("Should soft-delete test even when attempts exist (attempts preserved for audit)")
+        void shouldSoftDeleteTestWhenAttemptsExist() {
             // Given
             List<TestAttemptEntity> attempts = new ArrayList<>();
             attempts.add(new TestAttemptEntity());
             testEntity.setAttempts(attempts);
             when(testRepository.findById(100L)).thenReturn(Optional.of(testEntity));
 
-            // When/Then
-            assertThatThrownBy(() -> testCommandService.deleteTest(100L))
-                    .isInstanceOf(IllegalStateException.class)
-                    .hasMessageContaining("Cannot delete test with existing attempts");
+            // When
+            testCommandService.deleteTest(100L);
+
+            // Then
+            assertThat(testEntity.getDeletedAt()).isNotNull();
+            verify(testRepository).save(testEntity);
+            verify(testRepository, never()).deleteById(any());
         }
 
         @org.junit.jupiter.api.Test

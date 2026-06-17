@@ -226,7 +226,7 @@ public class AssignmentCommandService {
     }
 
     public void deleteAssignment(Long id) {
-        log.info("Deleting assignment with id: {}", id);
+        log.info("Soft-deleting assignment with id: {}", id);
 
         Assignment assignment = assignmentQueryService.findById(id);
 
@@ -235,8 +235,11 @@ public class AssignmentCommandService {
             throw new IllegalStateException("Cannot delete assignments from active tests");
         }
 
-        assignmentJpaRepository.deleteById(id);
-        log.info("Assignment deleted successfully with id: {}", id);
+        AssignmentEntity entity = assignmentJpaRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Assignment not found with id: " + id));
+        entity.setDeletedAt(LocalDateTime.now());
+        assignmentJpaRepository.save(entity);
+        log.info("Assignment {} soft-deleted successfully", id);
     }
 
     public Assignment moveAssignment(Long id, Integer newOrderNumber) {

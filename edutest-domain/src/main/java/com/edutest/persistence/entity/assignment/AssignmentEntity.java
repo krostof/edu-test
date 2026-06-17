@@ -4,6 +4,9 @@ import com.edutest.persistence.entity.common.BaseEntity;
 import com.edutest.persistence.entity.test.TestEntity;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.SQLRestriction;
+
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "assignments")
@@ -13,6 +16,7 @@ import lombok.*;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@SQLRestriction("deleted_at IS NULL")
 public abstract class AssignmentEntity extends BaseEntity {
 
     @Column(name = "title", nullable = false, length = 200)
@@ -30,6 +34,9 @@ public abstract class AssignmentEntity extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "test_id", nullable = false)
     private TestEntity testEntity;
+
+    @Column(name = "deleted_at")
+    private LocalDateTime deletedAt;
 
     public abstract AssignmentType getType();
 

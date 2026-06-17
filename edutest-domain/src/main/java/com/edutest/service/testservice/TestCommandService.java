@@ -114,17 +114,14 @@ public class TestCommandService {
     }
 
     public void deleteTest(Long id) {
-        log.info("Deleting test with id: {}", id);
+        log.info("Soft-deleting test with id: {}", id);
 
         TestEntity testEntity = testRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Test not found with id: " + id));
 
-        if (!testEntity.getAttempts().isEmpty()) {
-            throw new IllegalStateException("Cannot delete test with existing attempts");
-        }
-
-        testRepository.deleteById(id);
-        log.info("Test deleted successfully with id: {}", id);
+        testEntity.setDeletedAt(LocalDateTime.now());
+        testRepository.save(testEntity);
+        log.info("Test {} soft-deleted successfully", id);
     }
 
     private void validateTestDates(LocalDateTime startDate, LocalDateTime endDate) {
