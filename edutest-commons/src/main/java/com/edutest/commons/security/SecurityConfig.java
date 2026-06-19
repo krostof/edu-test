@@ -124,6 +124,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/groups/*/students/batch").hasAuthority("ROLE_ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/groups/deleted").hasAuthority("ROLE_ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/groups/*/restore").hasAuthority("ROLE_ADMIN")
+                        // Test trash - only ADMIN can list and restore soft-deleted tests
+                        .requestMatchers(HttpMethod.GET, "/api/tests/deleted").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/tests/*/restore").hasAuthority("ROLE_ADMIN")
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

@@ -128,6 +128,53 @@ tests_testId:
         description: Test not found
       '409':
         description: Cannot delete test with existing attempts
+tests_deleted:
+  get:
+    tags:
+      - Tests
+    summary: List deleted tests
+    description: List soft-deleted tests that can be restored (admin only)
+    operationId: getDeletedTests
+    security:
+      - BearerAuth: []
+    responses:
+      '200':
+        description: Deleted tests retrieved successfully
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../components/_schemas.yaml#/Test
+      '403':
+        description: Access denied - admin role required
+tests_testId_restore:
+  post:
+    tags:
+      - Tests
+    summary: Restore deleted test
+    description: Restore a soft-deleted test (admin only). The test and its kept assignments and student attempts become visible again.
+    operationId: restoreTest
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '200':
+        description: Test restored successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/Test
+      '403':
+        description: Access denied - admin role required
+      '404':
+        description: Deleted test not found
 tests_testId_attempts:
   get:
     tags:

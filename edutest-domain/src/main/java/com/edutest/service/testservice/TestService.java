@@ -112,6 +112,15 @@ public class TestService {
         testCommandService.deleteTest(id);
     }
 
+    @Transactional(readOnly = true)
+    public List<Test> getDeletedTests() {
+        return testCommandService.getDeletedTests();
+    }
+
+    public Test restoreTest(Long id) {
+        return testCommandService.restoreTest(id);
+    }
+
     public Test assignGroupToTest(Long testId, Long groupId) {
         return testGroupAssignmentService.assignGroupToTest(testId, groupId);
     }

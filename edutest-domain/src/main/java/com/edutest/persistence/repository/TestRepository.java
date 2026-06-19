@@ -5,6 +5,7 @@ import com.edutest.persistence.entity.user.UserEntity;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -73,6 +74,18 @@ public interface TestRepository extends JpaRepository<TestEntity, Long> {
     boolean existsByTitleAndCreatedBy(String title, UserEntity createdBy);
 
     void deleteById(Long id);
+
+    // Soft-delete restore support. Native SQL bypasses @SQLRestriction so these can see/restore
+    // deleted tests (every JPQL/find path hides them).
+    @Query(value = "SELECT * FROM tests WHERE deleted_at IS NOT NULL", nativeQuery = true)
+    List<TestEntity> findAllDeleted();
+
+    @Query(value = "SELECT * FROM tests WHERE id = :id AND deleted_at IS NOT NULL", nativeQuery = true)
+    Optional<TestEntity> findDeletedById(@Param("id") Long id);
+
+    @Modifying
+    @Query(value = "UPDATE tests SET deleted_at = NULL WHERE id = :id", nativeQuery = true)
+    void restoreById(@Param("id") Long id);
 
     long count();
 

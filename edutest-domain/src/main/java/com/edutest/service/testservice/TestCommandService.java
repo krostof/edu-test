@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @Slf4j
@@ -122,6 +123,27 @@ public class TestCommandService {
         testEntity.setDeletedAt(LocalDateTime.now());
         testRepository.save(testEntity);
         log.info("Test {} soft-deleted successfully", id);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Test> getDeletedTests() {
+        return testRepository.findAllDeleted().stream()
+                .map(testMapper::toDomain)
+                .toList();
+    }
+
+    public Test restoreTest(Long id) {
+        log.info("Restoring test with id: {}", id);
+
+        if (testRepository.findDeletedById(id).isEmpty()) {
+            throw new IllegalArgumentException("Deleted test not found with id: " + id);
+        }
+
+        testRepository.restoreById(id);
+
+        return testRepository.findById(id)
+                .map(testMapper::toDomain)
+                .orElseThrow(() -> new IllegalStateException("Test not visible after restore: " + id));
     }
 
     private void validateTestDates(LocalDateTime startDate, LocalDateTime endDate) {

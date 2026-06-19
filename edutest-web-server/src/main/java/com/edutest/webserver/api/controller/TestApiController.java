@@ -109,6 +109,22 @@ public class TestApiController implements TestsApi {
     }
 
     @Override
+    public ResponseEntity<List<Test>> getDeletedTests() {
+        log.info("Listing deleted tests");
+        List<Test> result = testService.getDeletedTests().stream()
+                .map(testMapper::toApiTest)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(result);
+    }
+
+    @Override
+    public ResponseEntity<Test> restoreTest(Long testId) {
+        log.info("Restoring test: {}", testId);
+        com.edutest.domain.test.Test restored = testService.restoreTest(testId);
+        return ResponseEntity.ok(testMapper.toApiTest(restored));
+    }
+
+    @Override
     public ResponseEntity<List<Test>> getTests(Long groupId) {
         UserEntity currentUser = securityContextHelper.getCurrentUserEntity();
         log.info("Getting tests for user={}, groupId={}", currentUser.getId(), groupId);

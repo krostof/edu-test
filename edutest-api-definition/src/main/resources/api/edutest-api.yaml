@@ -92,6 +92,10 @@ paths:
     $ref: './paths/tests.yaml#/tests'
   /tests/{testId}:
     $ref: './paths/tests.yaml#/tests_testId'
+  /tests/deleted:
+    $ref: './paths/tests.yaml#/tests_deleted'
+  /tests/{testId}/restore:
+    $ref: './paths/tests.yaml#/tests_testId_restore'
   /tests/{testId}/start:
     $ref: './paths/tests.yaml#/tests_testId_start'
   /tests/{testId}/assignments:
