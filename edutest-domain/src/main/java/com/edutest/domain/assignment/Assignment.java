@@ -24,8 +24,6 @@ public abstract class Assignment {
     private Long version;
 
     public abstract AssignmentType getType();
-    public abstract ValidationResult validateAnswer(String answer);
-    public abstract Float calculateScore(String answer);
 
     public boolean hasValidPoints() {
         return points != null && points > 0;

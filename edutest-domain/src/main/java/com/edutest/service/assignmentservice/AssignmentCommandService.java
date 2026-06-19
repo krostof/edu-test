@@ -1,7 +1,6 @@
 package com.edutest.service.assignmentservice;
 
 import com.edutest.domain.assignment.Assignment;
-import com.edutest.domain.assignment.ValidationResult;
 import com.edutest.domain.assignment.coding.CodingAssignment;
 import com.edutest.domain.assignment.coding.TestCase;
 import com.edutest.domain.assignment.multiplechoice.MultipleChoiceAssignment;
@@ -34,6 +33,7 @@ public class AssignmentCommandService {
     private final TestRepository testRepository;
     private final TestMapper testMapper;
     private final AssignmentQueryService assignmentQueryService;
+    private final AssignmentDomainMapper assignmentDomainMapper;
 
     public SingleChoiceAssignment createSingleChoiceAssignment(Long testId, String title, String description,
                                                              Float points, List<ChoiceOption> options) {
@@ -44,16 +44,8 @@ public class AssignmentCommandService {
 
         Integer orderNumber = getNextOrderNumber(testId);
 
-        SingleChoiceAssignment assignment = SingleChoiceAssignment.builder()
-                .testId(testId)
-                .title(title)
-                .description(description)
-                .points(points)
-                .orderNumber(orderNumber)
-                .options(options)
-                .createdAt(LocalDateTime.now())
-                .updatedAt(LocalDateTime.now())
-                .build();
+        SingleChoiceAssignment assignment = assignmentDomainMapper.newSingleChoice(
+                testId, title, description, points, orderNumber, options);
 
         validateAssignment(assignment);
         Assignment savedAssignment = persistAssignment(assignment);
@@ -73,19 +65,9 @@ public class AssignmentCommandService {
 
         Integer orderNumber = getNextOrderNumber(testId);
 
-        MultipleChoiceAssignment assignment = MultipleChoiceAssignment.builder()
-                .testId(testId)
-                .title(title)
-                .description(description)
-                .points(points)
-                .orderNumber(orderNumber)
-                .options(options)
-                .randomizeOptions(randomizeOptions)
-                .partialScoring(partialScoring)
-                .penaltyForWrong(penaltyForWrong)
-                .createdAt(LocalDateTime.now())
-                .updatedAt(LocalDateTime.now())
-                .build();
+        MultipleChoiceAssignment assignment = assignmentDomainMapper.newMultipleChoice(
+                testId, title, description, points, orderNumber, options,
+                randomizeOptions, partialScoring, penaltyForWrong);
 
         validateAssignment(assignment);
         Assignment savedAssignment = persistAssignment(assignment);
@@ -104,16 +86,8 @@ public class AssignmentCommandService {
 
         Integer orderNumber = getNextOrderNumber(testId);
 
-        OpenQuestionAssignment assignment = (OpenQuestionAssignment) OpenQuestionAssignment.builder()
-                .testId(testId)
-                .title(title)
-                .description(description)
-                .points(points)
-                .isAttachmentAllowed(attachmentsAllowed)
-                .orderNumber(orderNumber)
-                .createdAt(LocalDateTime.now())
-                .updatedAt(LocalDateTime.now())
-                .build();
+        OpenQuestionAssignment assignment = assignmentDomainMapper.newOpenQuestion(
+                testId, title, description, points, orderNumber, attachmentsAllowed);
 
         validateAssignment(assignment);
         Assignment savedAssignment = persistAssignment(assignment);
@@ -132,21 +106,9 @@ public class AssignmentCommandService {
 
         Integer orderNumber = getNextOrderNumber(testId);
 
-        CodingAssignment assignment = CodingAssignment.builder()
-                .testId(testId)
-                .title(title)
-                .description(description)
-                .points(points)
-                .orderNumber(orderNumber)
-                .timeLimitMs(timeLimitMs)
-                .memoryLimitMb(memoryLimitMb)
-                .allowedLanguages(allowedLanguages)
-                .starterCode(starterCode)
-                .solutionTemplate(solutionTemplate)
-                .testCases(testCases)
-                .createdAt(LocalDateTime.now())
-                .updatedAt(LocalDateTime.now())
-                .build();
+        CodingAssignment assignment = assignmentDomainMapper.newCoding(
+                testId, title, description, points, orderNumber, timeLimitMs, memoryLimitMb,
+                allowedLanguages, starterCode, solutionTemplate, testCases);
 
         validateAssignment(assignment);
         Assignment savedAssignment = persistAssignment(assignment);
@@ -266,7 +228,7 @@ public class AssignmentCommandService {
         Assignment original = assignmentQueryService.findById(id);
         Integer newOrderNumber = getNextOrderNumber(original.getTestId());
 
-        Assignment duplicate = createDuplicateAssignment(original, newOrderNumber);
+        Assignment duplicate = assignmentDomainMapper.toDuplicate(original, newOrderNumber);
         Assignment savedDuplicate = persistAssignment(duplicate);
 
         log.info("Assignment duplicated successfully with new id={}", savedDuplicate.getId());
@@ -290,7 +252,6 @@ public class AssignmentCommandService {
             throw new IllegalArgumentException("Assignment validation failed: invalid title or points");
         }
 
-        ValidationResult typeValidation = assignment.validateAnswer("");
         if (assignment instanceof SingleChoiceAssignment || assignment instanceof MultipleChoiceAssignment) {
             validateChoiceOptions(assignment);
         }
@@ -333,93 +294,4 @@ public class AssignmentCommandService {
         return assignmentEntityMapper.toDomain(savedEntity);
     }
 
-    private Assignment createDuplicateAssignment(Assignment original, Integer newOrderNumber) {
-        if (original instanceof SingleChoiceAssignment single) {
-            List<ChoiceOption> duplicatedOptions = duplicateChoiceOptions(single.getOptions());
-            return SingleChoiceAssignment.builder()
-                    .testId(single.getTestId())
-                    .title(single.getTitle() + " (Copy)")
-                    .description(single.getDescription())
-                    .points(single.getPoints())
-                    .orderNumber(newOrderNumber)
-                    .options(duplicatedOptions)
-                    .createdAt(LocalDateTime.now())
-                    .updatedAt(LocalDateTime.now())
-                    .build();
-        } else if (original instanceof MultipleChoiceAssignment multiple) {
-            List<ChoiceOption> duplicatedOptions = duplicateChoiceOptions(multiple.getOptions());
-            return MultipleChoiceAssignment.builder()
-                    .testId(multiple.getTestId())
-                    .title(multiple.getTitle() + " (Copy)")
-                    .description(multiple.getDescription())
-                    .points(multiple.getPoints())
-                    .orderNumber(newOrderNumber)
-                    .options(duplicatedOptions)
-                    .randomizeOptions(multiple.isRandomizeOptions())
-                    .partialScoring(multiple.isPartialScoring())
-                    .penaltyForWrong(multiple.isPenaltyForWrong())
-                    .createdAt(LocalDateTime.now())
-                    .updatedAt(LocalDateTime.now())
-                    .build();
-        } else if (original instanceof OpenQuestionAssignment open) {
-            return OpenQuestionAssignment.builder()
-                    .testId(open.getTestId())
-                    .title(open.getTitle() + " (Copy)")
-                    .description(open.getDescription())
-                    .points(open.getPoints())
-                    .orderNumber(newOrderNumber)
-                    .isAttachmentAllowed(open.getIsAttachmentAllowed())
-                    .createdAt(LocalDateTime.now())
-                    .updatedAt(LocalDateTime.now())
-                    .build();
-        } else if (original instanceof CodingAssignment coding) {
-            List<TestCase> duplicatedTestCases = duplicateTestCases(coding.getTestCases());
-            return CodingAssignment.builder()
-                    .testId(coding.getTestId())
-                    .title(coding.getTitle() + " (Copy)")
-                    .description(coding.getDescription())
-                    .points(coding.getPoints())
-                    .orderNumber(newOrderNumber)
-                    .timeLimitMs(coding.getTimeLimitMs())
-                    .memoryLimitMb(coding.getMemoryLimitMb())
-                    .allowedLanguages(coding.getAllowedLanguages())
-                    .starterCode(coding.getStarterCode())
-                    .solutionTemplate(coding.getSolutionTemplate())
-                    .testCases(duplicatedTestCases)
-                    .createdAt(LocalDateTime.now())
-                    .updatedAt(LocalDateTime.now())
-                    .build();
-        }
-
-        throw new IllegalArgumentException("Unknown assignment type: " + original.getClass().getSimpleName());
-    }
-
-    private List<ChoiceOption> duplicateChoiceOptions(List<ChoiceOption> options) {
-        if (options == null) {
-            return List.of();
-        }
-        return options.stream()
-                .map(opt -> ChoiceOption.builder()
-                        .optionText(opt.getOptionText())
-                        .correct(opt.isCorrect())
-                        .orderNumber(opt.getOrderNumber())
-                        .explanation(opt.getExplanation())
-                        .build())
-                .toList();
-    }
-
-    private List<TestCase> duplicateTestCases(List<TestCase> testCases) {
-        if (testCases == null) {
-            return List.of();
-        }
-        return testCases.stream()
-                .map(tc -> TestCase.builder()
-                        .inputData(tc.getInputData())
-                        .expectedOutput(tc.getExpectedOutput())
-                        .isPublic(tc.getIsPublic())
-                        .description(tc.getDescription())
-                        .weight(tc.getWeight())
-                        .build())
-                .toList();
-    }
 }

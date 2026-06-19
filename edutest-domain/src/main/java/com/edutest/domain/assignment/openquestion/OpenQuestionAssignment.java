@@ -2,7 +2,6 @@ package com.edutest.domain.assignment.openquestion;
 
 import com.edutest.domain.assignment.Assignment;
 import com.edutest.domain.assignment.AssignmentType;
-import com.edutest.domain.assignment.ValidationResult;
 import jakarta.persistence.DiscriminatorValue;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
@@ -33,79 +32,8 @@ public class OpenQuestionAssignment extends Assignment {
     }
 
     @Override
-    public ValidationResult validateAnswer(String answer) {
-        return null;
-    }
-
-
-    public boolean isValidAnswer(String answer) {
-        if (answer == null) {
-            return false;
-        }
-
-        String trimmedAnswer = answer.trim();
-
-        if (minLength != null && trimmedAnswer.length() < minLength) {
-            return false;
-        }
-
-        if (maxLength != null && trimmedAnswer.length() > maxLength) {
-            return false;
-        }
-
-        return !trimmedAnswer.isEmpty();
-    }
-
-    @Override
-    public Float calculateScore(String answer) {
-
-        if (!isValidAnswer(answer)) {
-            return 0.0f;
-        }
-
-        if (sampleAnswer != null && !sampleAnswer.trim().isEmpty()) {
-            return calculateBasicSimilarityScore(answer, sampleAnswer);
-        }
-
-        return getPoints();
-    }
-
-    @Override
     public boolean supportsAttachments() {
         return false;
-    }
-
-    private float calculateBasicSimilarityScore(String studentAnswer, String sampleAnswer) {
-        if (studentAnswer == null || sampleAnswer == null) {
-            return 0.0f;
-        }
-
-        String student = caseSensitive ? studentAnswer.trim() : studentAnswer.trim().toLowerCase();
-        String sample = caseSensitive ? sampleAnswer.trim() : sampleAnswer.trim().toLowerCase();
-
-        if (student.equals(sample)) {
-            return getPoints();
-        }
-
-        String[] sampleWords = sample.split("\\s+");
-        String[] studentWords = student.split("\\s+");
-
-        long matchingWords = 0;
-        for (String sampleWord : sampleWords) {
-            for (String studentWord : studentWords) {
-                if (sampleWord.equals(studentWord)) {
-                    matchingWords++;
-                    break;
-                }
-            }
-        }
-
-        if (sampleWords.length == 0) {
-            return 0.0f;
-        }
-
-        float similarity = (float) matchingWords / sampleWords.length;
-        return similarity * getPoints();
     }
 
     public boolean requiresManualGrading() {

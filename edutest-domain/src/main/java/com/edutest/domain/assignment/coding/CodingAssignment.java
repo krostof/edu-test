@@ -2,7 +2,6 @@ package com.edutest.domain.assignment.coding;
 
 import com.edutest.domain.assignment.Assignment;
 import com.edutest.domain.assignment.AssignmentType;
-import com.edutest.domain.assignment.ValidationResult;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
@@ -31,25 +30,6 @@ public class CodingAssignment extends Assignment {
     @Override
     public AssignmentType getType() {
         return AssignmentType.CODING;
-    }
-
-    @Override
-    public ValidationResult validateAnswer(String answer) {
-        if (answer == null || answer.trim().isEmpty()) {
-            return ValidationResult.invalid("Code cannot be empty");
-        }
-
-        if (answer.length() > 50000) {
-            return ValidationResult.invalid("Code is too long (max 50,000 characters)");
-        }
-
-        return ValidationResult.valid();
-    }
-
-    @Override
-    public Float calculateScore(String answer) {
-        throw new UnsupportedOperationException(
-                "Coding assignments are scored from test execution results, not from a submitted answer string");
     }
 
     @Override

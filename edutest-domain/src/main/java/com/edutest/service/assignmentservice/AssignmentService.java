@@ -2,7 +2,6 @@ package com.edutest.service.assignmentservice;
 
 import com.edutest.domain.assignment.Assignment;
 import com.edutest.domain.assignment.AssignmentType;
-import com.edutest.domain.assignment.ValidationResult;
 import com.edutest.domain.assignment.coding.CodingAssignment;
 import com.edutest.domain.assignment.coding.TestCase;
 import com.edutest.domain.assignment.multiplechoice.MultipleChoiceAssignment;
@@ -101,16 +100,6 @@ public class AssignmentService {
 
     public Assignment duplicateAssignment(Long id) {
         return commandService.duplicateAssignment(id);
-    }
-
-    @Transactional(readOnly = true)
-    public ValidationResult validateAnswer(Long assignmentId, String answer) {
-        return queryService.validateAnswer(assignmentId, answer);
-    }
-
-    @Transactional(readOnly = true)
-    public Float calculateScore(Long assignmentId, String answer) {
-        return queryService.calculateScore(assignmentId, answer);
     }
 
     @Transactional(readOnly = true)

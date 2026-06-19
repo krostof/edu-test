@@ -9,7 +9,6 @@ import lombok.*;
 import lombok.experimental.SuperBuilder;
 
 import java.time.LocalDateTime;
-import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -41,89 +40,8 @@ public class MultipleChoiceAssignment extends Assignment {
     }
 
     @Override
-    public ValidationResult validateAnswer(String answer) {
-        if (answer == null || answer.trim().isEmpty()) {
-            return ValidationResult.invalid("Answer cannot be empty");
-        }
-
-        try {
-            List<Long> selectedIds = parseSelectedOptions(answer);
-            if (selectedIds.isEmpty()) {
-                return ValidationResult.invalid("At least one option must be selected");
-            }
-
-            boolean allValidOptions = selectedIds.stream()
-                    .allMatch(id -> options.stream()
-                            .anyMatch(option -> option.getId().equals(id)));
-
-            return allValidOptions ? ValidationResult.valid() :
-                    ValidationResult.invalid("Invalid options selected");
-        } catch (Exception e) {
-            return ValidationResult.invalid("Invalid answer format. Use comma-separated option IDs");
-        }
-    }
-
-    @Override
-    public Float calculateScore(String answer) {
-        ValidationResult validation = validateAnswer(answer);
-        if (validation.hasError()) {
-            return 0.0f;
-        }
-
-        try {
-            List<Long> selectedIds = parseSelectedOptions(answer);
-            List<ChoiceOption> correctOptions = getCorrectOptions();
-            List<ChoiceOption> selectedOptions = options.stream()
-                    .filter(option -> selectedIds.contains(option.getId()))
-                    .collect(Collectors.toList());
-
-            if (!partialScoring) {
-                boolean allCorrect = selectedOptions.size() == correctOptions.size() &&
-                        selectedOptions.stream().allMatch(ChoiceOption::isCorrect);
-                return allCorrect ? getPoints().floatValue() : 0.0f;
-            } else {
-                return calculatePartialScore(selectedOptions, correctOptions);
-            }
-        } catch (Exception e) {
-            return 0.0f;
-        }
-    }
-
-    @Override
     public boolean supportsAttachments() {
         return true;
-    }
-
-    private Float calculatePartialScore(List<ChoiceOption> selectedOptions, List<ChoiceOption> correctOptions) {
-        int correctCount = correctOptions.size();
-        if (correctCount == 0) {
-            return 0.0f;
-        }
-
-        long correctSelections = selectedOptions.stream()
-                .filter(ChoiceOption::isCorrect)
-                .count();
-
-        long wrongSelections = selectedOptions.stream()
-                .filter(option -> !option.isCorrect())
-                .count();
-
-        float score = (float) correctSelections / correctCount;
-
-        if (penaltyForWrong) {
-            float penalty = (float) wrongSelections / options.size();
-            score = Math.max(0, score - penalty);
-        }
-
-        return score * getPoints();
-    }
-
-    private List<Long> parseSelectedOptions(String answer) {
-        return Arrays.stream(answer.split(","))
-                .map(String::trim)
-                .filter(s -> !s.isEmpty())
-                .map(Long::parseLong)
-                .collect(Collectors.toList());
     }
 
     public void addOption(ChoiceOption option) {

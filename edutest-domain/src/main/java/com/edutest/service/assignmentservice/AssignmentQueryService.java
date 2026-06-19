@@ -2,7 +2,6 @@ package com.edutest.service.assignmentservice;
 
 import com.edutest.domain.assignment.Assignment;
 import com.edutest.domain.assignment.AssignmentType;
-import com.edutest.domain.assignment.ValidationResult;
 import com.edutest.persistence.entity.assignment.AssignmentEntity;
 import com.edutest.persistence.repository.AssignmentJpaRepository;
 import com.edutest.util.AssignmentEntityMapper;
@@ -58,18 +57,6 @@ public class AssignmentQueryService {
         log.debug("Searching assignments with term: {}", searchTerm);
         return assignmentJpaRepository.findByTitleOrDescriptionContaining(searchTerm, pageable)
                 .map(assignmentEntityMapper::toDomain);
-    }
-
-    public ValidationResult validateAnswer(Long assignmentId, String answer) {
-        log.debug("Validating answer for assignment: {}", assignmentId);
-        Assignment assignment = findById(assignmentId);
-        return assignment.validateAnswer(answer);
-    }
-
-    public Float calculateScore(Long assignmentId, String answer) {
-        log.debug("Calculating score for assignment: {}", assignmentId);
-        Assignment assignment = findById(assignmentId);
-        return assignment.calculateScore(answer);
     }
 
     public long countByTestId(Long testId) {
