@@ -92,13 +92,6 @@ public class MultipleChoiceAssignment extends Assignment {
         return options.size();
     }
 
-    public ChoiceOption findOptionById(Long optionId) {
-        return options.stream()
-                .filter(option -> option.getId().equals(optionId))
-                .findFirst()
-                .orElse(null);
-    }
-
     public void setOptions(List<ChoiceOption> newOptions) {
         this.options = newOptions != null ? List.copyOf(newOptions) : List.of();
         setUpdatedAt(LocalDateTime.now());
