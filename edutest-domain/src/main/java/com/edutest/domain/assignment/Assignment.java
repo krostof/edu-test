@@ -1,6 +1,5 @@
 package com.edutest.domain.assignment;
 
-import com.edutest.domain.test.Test;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
@@ -49,15 +48,6 @@ public abstract class Assignment {
 
     public void updatePoints(Float newPoints) {
         this.points = newPoints;
-        this.updatedAt = LocalDateTime.now();
-    }
-
-    public void setTest(Test test) {
-        if (test != null) {
-            this.testId = test.getId();
-        } else {
-            this.testId = null;
-        }
         this.updatedAt = LocalDateTime.now();
     }
 

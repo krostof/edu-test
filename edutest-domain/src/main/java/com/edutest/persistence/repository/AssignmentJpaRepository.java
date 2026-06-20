@@ -2,8 +2,6 @@ package com.edutest.persistence.repository;
 
 import com.edutest.persistence.entity.assignment.AssignmentEntity;
 import com.edutest.persistence.entity.test.TestEntity;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -36,31 +34,17 @@ public interface AssignmentJpaRepository extends JpaRepository<AssignmentEntity,
     @Query("SELECT DISTINCT a FROM AssignmentEntity a LEFT JOIN FETCH a.testEntity WHERE a.id = :id")
     Optional<AssignmentEntity> findByIdWithDetails(@Param("id") Long id);
 
-    @Query("SELECT a FROM AssignmentEntity a WHERE a.title ILIKE %:search% OR a.description ILIKE %:search%")
-    Page<AssignmentEntity> findByTitleOrDescriptionContaining(@Param("search") String searchTerm, Pageable pageable);
-
     boolean existsByTestEntityIdAndOrderNumber(Long testId, Integer orderNumber);
 
     boolean existsByTestEntityIdAndTitle(Long testId, String title);
 
     void deleteByTestEntityId(Long testId);
 
-    long countByTestEntityId(Long testId);
-
     @Query("SELECT SUM(a.points) FROM AssignmentEntity a WHERE a.testEntity.id = :testId")
     Float sumPointsByTestId(@Param("testId") Long testId);
 
     @Query("SELECT MAX(a.orderNumber) FROM AssignmentEntity a WHERE a.testEntity.id = :testId")
     Integer getMaxOrderNumberByTestId(@Param("testId") Long testId);
-
-    @Query("SELECT a FROM AssignmentEntity a WHERE TYPE(a) = :entityClass")
-    List<AssignmentEntity> findByType(@Param("entityClass") Class<? extends AssignmentEntity> entityClass);
-
-    @Query("SELECT a FROM AssignmentEntity a WHERE TYPE(a) = :entityClass")
-    Page<AssignmentEntity> findByType(@Param("entityClass") Class<? extends AssignmentEntity> entityClass, Pageable pageable);
-
-    @Query("SELECT COUNT(a) FROM AssignmentEntity a WHERE TYPE(a) = :entityClass")
-    long countByType(@Param("entityClass") Class<? extends AssignmentEntity> entityClass);
 }
 
 

@@ -112,53 +112,6 @@ class UserAccountServiceTest {
     }
 
     @Nested
-    @DisplayName("lockUserAccount and unlockUserAccount tests")
-    class AccountLockingTests {
-
-        @Test
-        @DisplayName("Should lock user account")
-        void shouldLockUserAccount() {
-            // Given
-            when(userRepository.findById(1L)).thenReturn(Optional.of(teacherEntity));
-            when(userRepository.save(any(UserEntity.class))).thenReturn(teacherEntity);
-
-            // When
-            userAccountService.lockUserAccount(1L, "Suspicious activity");
-
-            // Then
-            verify(userRepository).save(argThat(user -> !user.getIsActive()));
-        }
-
-        @Test
-        @DisplayName("Should do nothing when user not found for locking")
-        void shouldDoNothingWhenUserNotFoundForLocking() {
-            // Given
-            when(userRepository.findById(999L)).thenReturn(Optional.empty());
-
-            // When
-            userAccountService.lockUserAccount(999L, "Test");
-
-            // Then
-            verify(userRepository, never()).save(any());
-        }
-
-        @Test
-        @DisplayName("Should unlock user account")
-        void shouldUnlockUserAccount() {
-            // Given
-            teacherEntity.setIsActive(false);
-            when(userRepository.findById(1L)).thenReturn(Optional.of(teacherEntity));
-            when(userRepository.save(any(UserEntity.class))).thenReturn(teacherEntity);
-
-            // When
-            userAccountService.unlockUserAccount(1L);
-
-            // Then
-            verify(userRepository).save(argThat(UserEntity::getIsActive));
-        }
-    }
-
-    @Nested
     @DisplayName("updateUserProfile tests")
     class UpdateUserProfileTests {
 

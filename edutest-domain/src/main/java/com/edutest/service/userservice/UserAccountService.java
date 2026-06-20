@@ -18,22 +18,6 @@ public class UserAccountService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
 
-    public void lockUserAccount(Long userId, String reason) {
-        userRepository.findById(userId).ifPresent(user -> {
-            user.setIsActive(false);
-            userRepository.save(user);
-            log.info("User account with ID {} has been locked. Reason: {}", userId, reason);
-        });
-    }
-
-    public void unlockUserAccount(Long userId) {
-        userRepository.findById(userId).ifPresent(user -> {
-            user.setIsActive(true);
-            userRepository.save(user);
-            log.info("User account with ID {} has been unlocked.", userId);
-        });
-    }
-
     public UserProfile updateUserProfile(Long userId, String firstName, String lastName, String email) {
         log.info("Updating profile for userId={}", userId);
 

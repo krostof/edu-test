@@ -1,7 +1,6 @@
 package com.edutest.service.testservice;
 
 import com.edutest.domain.test.Test;
-import com.edutest.domain.test.TestAttempt;
 import com.edutest.domain.user.User;
 import com.edutest.dto.StudentTestDto;
 import com.edutest.persistence.entity.test.TestAttemptEntity;
@@ -33,7 +32,6 @@ public class TestAvailabilityService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final TestMapper testMapper;
-    private final TestQueryService testQueryService;
     private final StudentTestDtoMapper studentTestDtoMapper;
 
     public List<Test> findAvailableTestsForStudent(Long studentId) {
@@ -87,36 +85,4 @@ public class TestAvailabilityService {
                 .collect(Collectors.toList());
     }
 
-    public boolean isTestAvailableForStudent(Long testId, Long studentId) {
-        log.debug("Checking if test {} is available for student {}", testId, studentId);
-
-        Test test = testQueryService.findById(testId);
-        User student = userRepository.findById(studentId)
-                .map(userMapper::toUser)
-                .orElseThrow(() -> new IllegalArgumentException("Student not found with id: " + studentId));
-
-        return test.isAvailableForStudent(student);
-    }
-
-    public boolean hasStudentStartedAttempt(Long testId, Long studentId) {
-        log.debug("Checking if student {} has started attempt for test {}", studentId, testId);
-
-        Test test = testQueryService.findById(testId);
-        User student = userRepository.findById(studentId)
-                .map(userMapper::toUser)
-                .orElseThrow(() -> new IllegalArgumentException("Student not found with id: " + studentId));
-
-        return test.hasStudentStartedAttempt(student);
-    }
-
-    public TestAttempt getStudentAttempt(Long testId, Long studentId) {
-        log.debug("Getting attempt for student {} and test {}", studentId, testId);
-
-        Test test = testQueryService.findById(testId);
-        User student = userRepository.findById(studentId)
-                .map(userMapper::toUser)
-                .orElseThrow(() -> new IllegalArgumentException("Student not found with id: " + studentId));
-
-        return test.getStudentAttempt(student);
-    }
 }

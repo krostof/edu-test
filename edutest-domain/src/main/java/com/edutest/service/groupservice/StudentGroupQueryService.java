@@ -6,7 +6,6 @@ import com.edutest.persistence.repository.StudentGroupJpaRepository;
 import com.edutest.domain.user.User;
 import com.edutest.persistence.repository.UserRepository;
 import com.edutest.util.StudentGroupMapper;
-import com.edutest.util.UserMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -26,7 +25,6 @@ public class StudentGroupQueryService {
     private final StudentGroupJpaRepository studentGroupJpaRepository;
     private final StudentGroupMapper studentGroupMapper;
     private final UserRepository userRepository;
-    private final UserMapper userMapper;
 
     public StudentGroup findById(Long id) {
         log.debug("Finding student group by id: {}", id);
@@ -73,47 +71,10 @@ public class StudentGroupQueryService {
         return List.of();
     }
 
-    public Page<StudentGroup> findByTeacher(Long teacherId, Pageable pageable) {
-        log.debug("Finding student groups by teacher id: {} with pagination", teacherId);
-        UserEntity teacher = userRepository.findById(teacherId)
-                .orElseThrow(() -> new IllegalArgumentException("Teacher not found with id: " + teacherId));
-
-        return studentGroupJpaRepository.findByTeacher(teacher, pageable)
-                .map(studentGroupMapper::toDomain);
-    }
-
-    public Page<StudentGroup> searchGroups(String searchTerm, Pageable pageable) {
-        log.debug("Searching student groups with term: {}", searchTerm);
-        return studentGroupJpaRepository.findByNameOrDescriptionContaining(searchTerm, pageable)
-                .map(studentGroupMapper::toDomain);
-    }
-
     public List<User> getGroupStudents(Long groupId) {
         log.debug("Getting students for group: {}", groupId);
         StudentGroup group = findById(groupId);
         return group.getStudents();
     }
 
-    public List<User> getGroupTeachers(Long groupId) {
-        log.debug("Getting teachers for group: {}", groupId);
-        StudentGroup group = findById(groupId);
-        return group.getTeachers();
-    }
-
-    public int getGroupStudentCount(Long groupId) {
-        log.debug("Getting student count for group: {}", groupId);
-        StudentGroup group = findById(groupId);
-        return group.getStudentCount();
-    }
-
-    public boolean isStudentInGroup(Long groupId, Long studentId) {
-        log.debug("Checking if student {} is in group {}", studentId, groupId);
-
-        StudentGroup group = findById(groupId);
-        User student = userRepository.findById(studentId)
-                .map(userMapper::toUser)
-                .orElseThrow(() -> new IllegalArgumentException("Student not found with id: " + studentId));
-
-        return group.containsStudent(student);
-    }
 }

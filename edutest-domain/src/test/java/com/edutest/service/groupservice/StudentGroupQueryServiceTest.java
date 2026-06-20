@@ -138,22 +138,6 @@ class StudentGroupQueryServiceTest {
         }
 
         @Test
-        @DisplayName("Should get group teachers")
-        void shouldGetGroupTeachers() {
-            // Given
-            studentGroup.getTeachers().add(User.builder().username("teacher1").build());
-            when(studentGroupJpaRepository.findById(10L)).thenReturn(Optional.of(groupEntity));
-            when(studentGroupMapper.toDomain(groupEntity)).thenReturn(studentGroup);
-
-            // When
-            List<User> result = studentGroupQueryService.getGroupTeachers(10L);
-
-            // Then
-            assertThat(result).hasSize(1);
-            assertThat(result.get(0).getUsername()).isEqualTo("teacher1");
-        }
-
-        @Test
         @DisplayName("Should return empty list when no students")
         void shouldReturnEmptyListWhenNoStudents() {
             // Given
@@ -168,76 +152,4 @@ class StudentGroupQueryServiceTest {
         }
     }
 
-    @Nested
-    @DisplayName("isStudentInGroup tests")
-    class IsStudentInGroupTests {
-
-        @Test
-        @DisplayName("Should return true when student is in group")
-        void shouldReturnTrueWhenStudentInGroup() {
-            // Given
-            studentGroup.getStudents().add(studentUser);
-            when(studentGroupJpaRepository.findById(10L)).thenReturn(Optional.of(groupEntity));
-            when(studentGroupMapper.toDomain(groupEntity)).thenReturn(studentGroup);
-            when(userRepository.findById(2L)).thenReturn(Optional.of(studentEntity));
-            when(userMapper.toUser(studentEntity)).thenReturn(studentUser);
-
-            // When
-            boolean result = studentGroupQueryService.isStudentInGroup(10L, 2L);
-
-            // Then
-            assertThat(result).isTrue();
-        }
-
-        @Test
-        @DisplayName("Should return false when student is not in group")
-        void shouldReturnFalseWhenStudentNotInGroup() {
-            // Given
-            when(studentGroupJpaRepository.findById(10L)).thenReturn(Optional.of(groupEntity));
-            when(studentGroupMapper.toDomain(groupEntity)).thenReturn(studentGroup);
-            when(userRepository.findById(2L)).thenReturn(Optional.of(studentEntity));
-            when(userMapper.toUser(studentEntity)).thenReturn(studentUser);
-
-            // When
-            boolean result = studentGroupQueryService.isStudentInGroup(10L, 2L);
-
-            // Then
-            assertThat(result).isFalse();
-        }
-    }
-
-    @Nested
-    @DisplayName("getGroupStudentCount tests")
-    class GetGroupStudentCountTests {
-
-        @Test
-        @DisplayName("Should return correct student count")
-        void shouldReturnCorrectStudentCount() {
-            // Given
-            studentGroup.getStudents().add(studentUser);
-            studentGroup.getStudents().add(User.builder().username("student2").build());
-            when(studentGroupJpaRepository.findById(10L)).thenReturn(Optional.of(groupEntity));
-            when(studentGroupMapper.toDomain(groupEntity)).thenReturn(studentGroup);
-
-            // When
-            int result = studentGroupQueryService.getGroupStudentCount(10L);
-
-            // Then
-            assertThat(result).isEqualTo(2);
-        }
-
-        @Test
-        @DisplayName("Should return zero when no students")
-        void shouldReturnZeroWhenNoStudents() {
-            // Given
-            when(studentGroupJpaRepository.findById(10L)).thenReturn(Optional.of(groupEntity));
-            when(studentGroupMapper.toDomain(groupEntity)).thenReturn(studentGroup);
-
-            // When
-            int result = studentGroupQueryService.getGroupStudentCount(10L);
-
-            // Then
-            assertThat(result).isEqualTo(0);
-        }
-    }
 }

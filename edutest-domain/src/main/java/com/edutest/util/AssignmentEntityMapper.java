@@ -53,15 +53,6 @@ public class AssignmentEntityMapper {
         };
     }
 
-    public Class<? extends AssignmentEntity> entityClassFor(AssignmentType type) {
-        return switch (type) {
-            case SINGLE_CHOICE -> SingleChoiceAssignmentEntity.class;
-            case MULTIPLE_CHOICE -> MultipleChoiceAssignmentEntity.class;
-            case OPEN_QUESTION -> OpenQuestionAssignmentEntity.class;
-            case CODING -> CodingAssignmentEntity.class;
-        };
-    }
-
     private void initializeLazyCollections(AssignmentEntity entity) {
         if (entity instanceof SingleChoiceAssignmentEntity single) {
             single.getOptions().size();

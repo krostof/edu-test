@@ -43,10 +43,6 @@ public class StudentGroup {
         return teachers.contains(teacher);
     }
 
-    public int getTeacherCount() {
-        return teachers.size();
-    }
-
     public void addStudent(User student) {
         if (student == null || !student.isStudent()) {
             throw new IllegalArgumentException("Only students can be added to groups");

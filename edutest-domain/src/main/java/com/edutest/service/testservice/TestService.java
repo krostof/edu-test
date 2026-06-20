@@ -2,13 +2,9 @@ package com.edutest.service.testservice;
 
 import com.edutest.domain.group.StudentGroup;
 import com.edutest.domain.test.Test;
-import com.edutest.domain.test.TestAttempt;
 import com.edutest.dto.StudentTestDto;
-import com.edutest.persistence.entity.test.TestEntity;
 import com.edutest.persistence.entity.user.UserEntity;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,48 +34,8 @@ public class TestService {
     }
 
     @Transactional(readOnly = true)
-    public List<Test> findByCreatedBy(Long createdById) {
-        return testQueryService.findByCreatedBy(createdById);
-    }
-
-    @Transactional(readOnly = true)
-    public Page<Test> findByCreatedBy(Long createdById, Pageable pageable) {
-        return testQueryService.findByCreatedBy(createdById, pageable);
-    }
-
-    @Transactional(readOnly = true)
-    public Page<TestEntity> findAll(Pageable pageable) {
-        return testQueryService.findAll(pageable);
-    }
-
-    @Transactional(readOnly = true)
-    public List<Test> findActiveTests() {
-        return testQueryService.findActiveTests();
-    }
-
-    @Transactional(readOnly = true)
-    public List<Test> findUpcomingTests() {
-        return testQueryService.findUpcomingTests();
-    }
-
-    @Transactional(readOnly = true)
-    public List<Test> findExpiredTests() {
-        return testQueryService.findExpiredTests();
-    }
-
-    @Transactional(readOnly = true)
-    public List<Test> findAvailableTestsForStudent(Long studentId) {
-        return testAvailabilityService.findAvailableTestsForStudent(studentId);
-    }
-
-    @Transactional(readOnly = true)
     public List<StudentTestDto> findAllTestsForStudentWithStatus(Long studentId, String timeStatusFilter) {
         return testAvailabilityService.findAllTestsForStudentWithStatus(studentId, timeStatusFilter);
-    }
-
-    @Transactional(readOnly = true)
-    public List<Test> findTestsByGroup(Long groupId) {
-        return testQueryService.findTestsByGroup(groupId);
     }
 
     @Transactional(readOnly = true)
@@ -94,11 +50,6 @@ public class TestService {
             return testQueryService.findByCreatedBy(currentUser.getId());
         }
         return List.of();
-    }
-
-    @Transactional(readOnly = true)
-    public Page<Test> searchTests(String searchTerm, Pageable pageable) {
-        return testQueryService.searchTests(searchTerm, pageable);
     }
 
     public Test updateTest(Long id, String title, String description, LocalDateTime startDate,
@@ -132,40 +83,5 @@ public class TestService {
     @Transactional(readOnly = true)
     public List<StudentGroup> getTestGroups(Long testId) {
         return testGroupAssignmentService.getTestGroups(testId);
-    }
-
-    @Transactional(readOnly = true)
-    public boolean isTestAvailableForStudent(Long testId, Long studentId) {
-        return testAvailabilityService.isTestAvailableForStudent(testId, studentId);
-    }
-
-    @Transactional(readOnly = true)
-    public boolean hasStudentStartedAttempt(Long testId, Long studentId) {
-        return testAvailabilityService.hasStudentStartedAttempt(testId, studentId);
-    }
-
-    @Transactional(readOnly = true)
-    public TestAttempt getStudentAttempt(Long testId, Long studentId) {
-        return testAvailabilityService.getStudentAttempt(testId, studentId);
-    }
-
-    @Transactional(readOnly = true)
-    public int getTestTotalPoints(Long testId) {
-        return testQueryService.getTestTotalPoints(testId);
-    }
-
-    @Transactional(readOnly = true)
-    public int getTestAssignmentCount(Long testId) {
-        return testQueryService.getTestAssignmentCount(testId);
-    }
-
-    @Transactional(readOnly = true)
-    public long countTests() {
-        return testQueryService.countTests();
-    }
-
-    @Transactional(readOnly = true)
-    public long countTestsByCreator(Long createdById) {
-        return testQueryService.countTestsByCreator(createdById);
     }
 }

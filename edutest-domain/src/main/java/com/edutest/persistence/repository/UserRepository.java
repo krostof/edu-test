@@ -1,6 +1,5 @@
 package com.edutest.persistence.repository;
 
-import com.edutest.persistence.entity.group.StudentGroupEntity;
 import com.edutest.persistence.entity.user.UserEntity;
 import com.edutest.persistence.entity.user.UserEntityRole;
 import org.springframework.data.domain.Page;
@@ -55,13 +54,8 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
            "LOWER(u.lastName) LIKE LOWER(CONCAT('%', :search, '%')))")
     Page<UserEntity> searchUsersByRole(@Param("search") String search, @Param("role") UserEntityRole role, Pageable pageable);
 
-    List<UserEntity> findByStudentGroup(StudentGroupEntity group);
-
     @Query("SELECT u FROM UserEntity u JOIN u.roles r WHERE u.studentGroup.id = :groupId AND r = 'STUDENT'")
     List<UserEntity> findStudentsByGroupId(@Param("groupId") Long groupId);
-
-    @Query("SELECT u FROM UserEntity u JOIN u.roles r WHERE u.studentGroup IS NULL AND r = 'STUDENT'")
-    List<UserEntity> findStudentsWithoutGroup();
 
     // Former members of a since-deleted group, used by restoreGroup to re-attach them.
     @Query("SELECT u FROM UserEntity u WHERE u.deletedFromGroupId = :groupId")

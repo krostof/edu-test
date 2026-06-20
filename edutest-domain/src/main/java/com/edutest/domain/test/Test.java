@@ -49,14 +49,6 @@ public class Test extends DomainEntity {
         return now.isAfter(startDate) && now.isBefore(endDate);
     }
 
-    public boolean isUpcoming() {
-        return LocalDateTime.now().isBefore(startDate);
-    }
-
-    public boolean isExpired() {
-        return LocalDateTime.now().isAfter(endDate);
-    }
-
     public boolean isAvailableForStudent(User student) {
         if (!student.isStudent() || !isActive()) {
             return false;
@@ -66,43 +58,4 @@ public class Test extends DomainEntity {
                 .anyMatch(group -> group.containsStudent(student));
     }
 
-    public boolean hasStudentStartedAttempt(User student) {
-        return attempts.stream()
-                .anyMatch(attempt -> attempt.getStudent().equals(student));
-    }
-
-    public TestAttempt getStudentAttempt(User student) {
-        return attempts.stream()
-                .filter(attempt -> attempt.getStudent().equals(student))
-                .findFirst()
-                .orElse(null);
-    }
-
-    public void addAssignment(Assignment assignment) {
-        if (assignment != null) {
-            assignment.setTest(this);
-            assignment.setOrderNumber(assignments.size() + 1);
-            assignments.add(assignment);
-        }
-    }
-
-    public void addGroup(StudentGroup group) {
-        if (group != null && !assignedGroups.contains(group)) {
-            assignedGroups.add(group);
-        }
-    }
-
-    public void removeGroup(StudentGroup group) {
-        assignedGroups.remove(group);
-    }
-
-    public int getTotalPoints() {
-        return (int) assignments.stream()
-                .mapToDouble(Assignment::getPoints)
-                .sum();
-    }
-
-    public int getAssignmentCount() {
-        return assignments.size();
-    }
 }

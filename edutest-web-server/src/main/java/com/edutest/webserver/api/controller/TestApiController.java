@@ -18,7 +18,6 @@ import com.edutest.dto.AttemptIncidentDto;
 import com.edutest.dto.RecordIncidentRequestDto;
 import com.edutest.dto.RunStatusDto;
 import com.edutest.dto.SubmitStatusDto;
-import com.edutest.service.TestAttemptService;
 import com.edutest.service.attempt.TestAttemptManagementService;
 import com.edutest.service.answer.AnswerSubmissionService;
 import com.edutest.service.answer.AsyncTestSubmissionService;
@@ -64,7 +63,6 @@ public class TestApiController implements TestsApi {
 
     private final TestService testService;
     private final StudentGroupService studentGroupService;
-    private final TestAttemptService testAttemptService;
     private final TestAttemptManagementService testAttemptManagementService;
     private final TestMapper testMapper;
     private final SecurityContextHelper securityContextHelper;

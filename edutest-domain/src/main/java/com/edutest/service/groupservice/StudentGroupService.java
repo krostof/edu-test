@@ -5,13 +5,10 @@ import com.edutest.persistence.entity.user.UserEntity;
 import com.edutest.domain.user.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @Slf4j
@@ -38,28 +35,8 @@ public class StudentGroupService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<StudentGroup> findByStudent(Long studentId) {
-        return queryService.findByStudent(studentId);
-    }
-
-    @Transactional(readOnly = true)
-    public Page<StudentGroup> findAll(Pageable pageable) {
-        return queryService.findAll(pageable);
-    }
-
-    @Transactional(readOnly = true)
     public List<StudentGroup> findGroupsForUser(UserEntity currentUser) {
         return queryService.findGroupsForUser(currentUser);
-    }
-
-    @Transactional(readOnly = true)
-    public Page<StudentGroup> findByTeacher(Long teacherId, Pageable pageable) {
-        return queryService.findByTeacher(teacherId, pageable);
-    }
-
-    @Transactional(readOnly = true)
-    public Page<StudentGroup> searchGroups(String searchTerm, Pageable pageable) {
-        return queryService.searchGroups(searchTerm, pageable);
     }
 
     public StudentGroup updateStudentGroup(Long id, String name, String description) {
@@ -103,20 +80,5 @@ public class StudentGroupService {
     @Transactional(readOnly = true)
     public List<User> getGroupStudents(Long groupId) {
         return queryService.getGroupStudents(groupId);
-    }
-
-    @Transactional(readOnly = true)
-    public List<User> getGroupTeachers(Long groupId) {
-        return queryService.getGroupTeachers(groupId);
-    }
-
-    @Transactional(readOnly = true)
-    public int getGroupStudentCount(Long groupId) {
-        return queryService.getGroupStudentCount(groupId);
-    }
-
-    @Transactional(readOnly = true)
-    public boolean isStudentInGroup(Long groupId, Long studentId) {
-        return queryService.isStudentInGroup(groupId, studentId);
     }
 }

@@ -10,7 +10,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -29,20 +28,6 @@ public interface TestRepository extends JpaRepository<TestEntity, Long> {
     Page<TestEntity> findAll(Pageable pageable);
 
     List<TestEntity> findByCreatedBy(UserEntity createdBy);
-
-    Page<TestEntity> findByCreatedBy(UserEntity createdBy, Pageable pageable);
-
-    @Query("SELECT t FROM TestEntity t WHERE t.startDate <= CURRENT_TIMESTAMP AND t.endDate >= CURRENT_TIMESTAMP")
-    List<TestEntity> findActiveTests();
-
-    @Query("SELECT t FROM TestEntity t WHERE t.startDate > CURRENT_TIMESTAMP")
-    List<TestEntity> findUpcomingTests();
-
-    @Query("SELECT t FROM TestEntity t WHERE t.endDate < CURRENT_TIMESTAMP")
-    List<TestEntity> findExpiredTests();
-
-    @Query("SELECT t FROM TestEntity t WHERE t.startDate >= :startDate AND t.endDate <= :endDate")
-    List<TestEntity> findTestsByDateRange(@Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
 
     @Query(value = "SELECT DISTINCT t.* FROM tests t " +
             "JOIN test_groups tg ON t.id = tg.test_id " +
@@ -65,9 +50,6 @@ public interface TestRepository extends JpaRepository<TestEntity, Long> {
 
     @Query("SELECT t FROM TestEntity t JOIN t.assignedGroups g WHERE g.id = :groupId")
     List<TestEntity> findTestsByGroupId(@Param("groupId") Long groupId);
-
-    @Query("SELECT t FROM TestEntity t WHERE LOWER(t.title) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR LOWER(t.description) LIKE LOWER(CONCAT('%', :searchTerm, '%'))")
-    Page<TestEntity> findByTitleOrDescriptionContaining(@Param("searchTerm") String searchTerm, Pageable pageable);
 
     boolean existsById(Long id);
 

@@ -1,7 +1,6 @@
 package com.edutest.service.assignmentservice;
 
 import com.edutest.domain.assignment.Assignment;
-import com.edutest.domain.assignment.AssignmentType;
 import com.edutest.domain.assignment.coding.CodingAssignment;
 import com.edutest.domain.assignment.coding.TestCase;
 import com.edutest.domain.assignment.multiplechoice.MultipleChoiceAssignment;
@@ -10,8 +9,6 @@ import com.edutest.domain.assignment.openquestion.OpenQuestionAssignment;
 import com.edutest.domain.assignment.common.ChoiceOption;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -63,21 +60,6 @@ public class AssignmentService {
         return queryService.findByTestId(testId);
     }
 
-    @Transactional(readOnly = true)
-    public List<Assignment> findByTestIdAndType(Long testId, AssignmentType type) {
-        return queryService.findByTestIdAndType(testId, type);
-    }
-
-    @Transactional(readOnly = true)
-    public Page<Assignment> findByType(AssignmentType type, Pageable pageable) {
-        return queryService.findByType(type, pageable);
-    }
-
-    @Transactional(readOnly = true)
-    public Page<Assignment> searchAssignments(String searchTerm, Pageable pageable) {
-        return queryService.searchAssignments(searchTerm, pageable);
-    }
-
     public Assignment updateAssignment(Long id, String title, String description, Float points) {
         return commandService.updateAssignment(id, title, description, points);
     }
@@ -100,20 +82,5 @@ public class AssignmentService {
 
     public Assignment duplicateAssignment(Long id) {
         return commandService.duplicateAssignment(id);
-    }
-
-    @Transactional(readOnly = true)
-    public long countByTestId(Long testId) {
-        return queryService.countByTestId(testId);
-    }
-
-    @Transactional(readOnly = true)
-    public Float getTotalPointsByTestId(Long testId) {
-        return queryService.getTotalPointsByTestId(testId);
-    }
-
-    @Transactional(readOnly = true)
-    public long countByType(AssignmentType type) {
-        return queryService.countByType(type);
     }
 }

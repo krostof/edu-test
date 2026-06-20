@@ -36,10 +36,6 @@ public class User extends DomainEntity {
         return studentGroup != null;
     }
 
-    public String getFullName() {
-        return firstName + " " + lastName;
-    }
-
     public boolean hasRole(UserRole role) {
         return roles != null && roles.contains(role);
     }
@@ -54,51 +50,5 @@ public class User extends DomainEntity {
 
     public boolean isAdmin() {
         return hasRole(UserRole.ADMIN);
-    }
-
-    public void addRole(UserRole role) {
-        if (roles == null) {
-            roles = new HashSet<>();
-        }
-        roles.add(role);
-    }
-
-    public void removeRole(UserRole role) {
-        if (roles != null) {
-            roles.remove(role);
-        }
-    }
-
-    /**
-     * Backwards-compatible getter that returns the primary role.
-     * @deprecated Use getRoles() instead for multi-role support.
-     */
-    @Deprecated
-    public UserRole getRole() {
-        if (roles == null || roles.isEmpty()) {
-            return null;
-        }
-        if (roles.contains(UserRole.ADMIN)) {
-            return UserRole.ADMIN;
-        }
-        if (roles.contains(UserRole.TEACHER)) {
-            return UserRole.TEACHER;
-        }
-        return UserRole.STUDENT;
-    }
-
-    /**
-     * Backwards-compatible setter that sets a single role.
-     * @deprecated Use addRole() instead for multi-role support.
-     */
-    @Deprecated
-    public void setRole(UserRole role) {
-        if (roles == null) {
-            roles = new HashSet<>();
-        }
-        roles.clear();
-        if (role != null) {
-            roles.add(role);
-        }
     }
 }
