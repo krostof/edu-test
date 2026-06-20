@@ -37,13 +37,6 @@ public abstract class Assignment {
         return hasTitle() && hasValidPoints();
     }
 
-    public Float getScorePercentage(Float score) {
-        if (score == null || points == null || points == 0) {
-            return 0.0f;
-        }
-        return (score / points) * 100.0f;
-    }
-
     public void updateTitle(String newTitle) {
         this.title = newTitle;
         this.updatedAt = LocalDateTime.now();

@@ -6,7 +6,6 @@ import com.edutest.domain.assignment.common.ChoiceOption;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
@@ -31,26 +30,5 @@ public class SingleChoiceAssignment extends Assignment {
     @Override
     public boolean supportsAttachments() {
         return true;
-    }
-
-    public ChoiceOption getCorrectOption() {
-        return options.stream()
-                .filter(ChoiceOption::isCorrect)
-                .findFirst()
-                .orElse(null);
-    }
-
-    public List<ChoiceOption> getCorrectOptions() {
-        return options.stream()
-                .filter(ChoiceOption::isCorrect)
-                .toList();
-    }
-
-    public boolean hasCorrectAnswer() {
-        return options.stream().anyMatch(ChoiceOption::isCorrect);
-    }
-
-    public int getOptionsCount() {
-        return options.size();
     }
 }
