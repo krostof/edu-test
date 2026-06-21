@@ -108,6 +108,8 @@ ActivateAccountRequest:
   properties:
     token:
       type: string
+      minLength: 32
+      maxLength: 80
     newPassword:
       type: string
       minLength: 6
