@@ -18,15 +18,15 @@ public class LoginGenerator implements LoginGeneratorPort {
     }
 
     private String buildBaseLogin(String firstName, String lastName) {
-        String sanitizedLastName = StringUtil.sanitize(lastName);
         String sanitizedFirstName = StringUtil.sanitize(firstName);
+        String sanitizedLastName = StringUtil.sanitize(lastName);
 
-        return (sanitizedLastName + sanitizedFirstName.charAt(0)).toLowerCase();
+        return (sanitizedFirstName.charAt(0) + sanitizedLastName).toLowerCase();
     }
 
     private String ensureUniqueLogin(String baseLogin) {
         String userLogin = baseLogin;
-        int suffix = 1;
+        int suffix = 2;
 
         while (userRepository.findByUsername(userLogin).isPresent()) {
             userLogin = baseLogin + suffix;
