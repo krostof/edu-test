@@ -6,8 +6,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import java.util.Map;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -16,8 +14,8 @@ class EmailTemplateRepositoryTest {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Test
-    @DisplayName("Loads templates from JSON with array body")
-    void loadsArrayBody() throws Exception {
+    @DisplayName("Returns subject and joined body from array")
+    void returnsArrayBody() throws Exception {
         String json = """
                 {
                   "templates": {
@@ -29,16 +27,15 @@ class EmailTemplateRepositoryTest {
                 }
                 """;
         EmailTemplateRepository repo = newRepoWith(json);
-        EmailTemplate tpl = repo.get("test-tpl");
 
-        assertThat(tpl.subject()).isEqualTo("Hi {{name}}");
-        assertThat(tpl.body()).containsExactly("Line 1 {{name}}", "Line 2");
-        assertThat(tpl.renderBody(Map.of("name", "Bob"))).isEqualTo("Line 1 Bob\nLine 2");
+        assertThat(repo.subject("test-tpl")).isEqualTo("Hi {{name}}");
+        assertThat(repo.body("test-tpl")).isEqualTo("Line 1 {{name}}\nLine 2");
+        assertThat(repo.body("test-tpl").replace("{{name}}", "Bob")).isEqualTo("Line 1 Bob\nLine 2");
     }
 
     @Test
-    @DisplayName("Loads templates with string body (single line)")
-    void loadsStringBody() throws Exception {
+    @DisplayName("Returns single-line string body")
+    void returnsStringBody() throws Exception {
         String json = """
                 {
                   "templates": {
@@ -51,7 +48,7 @@ class EmailTemplateRepositoryTest {
                 """;
         EmailTemplateRepository repo = newRepoWith(json);
 
-        assertThat(repo.get("single").renderBody(Map.of("x", "42"))).isEqualTo("One line 42");
+        assertThat(repo.body("single").replace("{{x}}", "42")).isEqualTo("One line 42");
     }
 
     @Test
@@ -62,7 +59,7 @@ class EmailTemplateRepositoryTest {
                 """;
         EmailTemplateRepository repo = newRepoWith(json);
 
-        assertThatThrownBy(() -> repo.get("nonexistent"))
+        assertThatThrownBy(() -> repo.body("nonexistent"))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("nonexistent");
     }
@@ -78,7 +75,6 @@ class EmailTemplateRepositoryTest {
                 .hasMessageContaining("templates");
     }
 
-    /** Loads the repo with an in-memory JSON resource, simulating the @PostConstruct path. */
     private EmailTemplateRepository newRepoWith(String json) throws Exception {
         EmailTemplateRepository repo = new EmailTemplateRepository(objectMapper);
         ReflectionTestUtils.setField(repo, "templatesResource",

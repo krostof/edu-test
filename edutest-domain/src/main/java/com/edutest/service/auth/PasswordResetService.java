@@ -1,5 +1,6 @@
 package com.edutest.service.auth;
 
+import com.edutest.notification.EmailTemplateRepository;
 import com.edutest.persistence.entity.auth.PasswordResetTokenEntity;
 import com.edutest.persistence.entity.auth.TokenType;
 import com.edutest.persistence.entity.user.UserEntity;
@@ -26,6 +27,7 @@ public class PasswordResetService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
+    private final EmailTemplateRepository emailTemplates;
 
     @Value("${app.password-reset.token-validity-minutes:30}")
     private long validityMinutes;
@@ -61,20 +63,11 @@ public class PasswordResetService {
         tokenRepository.save(entity);
 
         String link = frontendBaseUrl + "/reset-password?token=" + token;
-        String body = String.format("""
-                Cześć %s,
-
-                Otrzymaliśmy prośbę o zresetowanie hasła do Twojego konta w EduTest.
-                Aby ustawić nowe hasło, kliknij poniższy link (ważny %d minut):
-
-                %s
-
-                Jeśli to nie Ty inicjowałeś tę prośbę, zignoruj tę wiadomość — Twoje hasło pozostaje bez zmian.
-
-                EduTest
-                """, user.getFirstName(), validityMinutes, link);
-
-        emailService.send(user.getEmail(), "EduTest — reset hasła", body);
+        String body = emailTemplates.body("password-reset")
+                .replace("{{firstName}}", user.getFirstName())
+                .replace("{{validityMinutes}}", String.valueOf(validityMinutes))
+                .replace("{{link}}", link);
+        emailService.send(user.getEmail(), emailTemplates.subject("password-reset"), body);
         log.info("Password reset token issued for user {}", user.getId());
     }
 

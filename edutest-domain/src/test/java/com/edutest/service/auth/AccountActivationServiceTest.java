@@ -1,5 +1,6 @@
 package com.edutest.service.auth;
 
+import com.edutest.notification.EmailTemplateRepository;
 import com.edutest.persistence.entity.auth.PasswordResetTokenEntity;
 import com.edutest.persistence.entity.auth.TokenType;
 import com.edutest.persistence.entity.user.UserEntity;
@@ -31,6 +32,7 @@ class AccountActivationServiceTest {
     @Mock private UserRepository userRepository;
     @Mock private PasswordEncoder passwordEncoder;
     @Mock private EmailService emailService;
+    @Mock private EmailTemplateRepository emailTemplates;
 
     @InjectMocks private AccountActivationService service;
 
@@ -47,6 +49,9 @@ class AccountActivationServiceTest {
     void issueActivationCreatesActivationTokenAndSendsEmail() {
         ReflectionTestUtils.setField(service, "validityDays", 7L);
         ReflectionTestUtils.setField(service, "frontendBaseUrl", "http://localhost:4200");
+        when(emailTemplates.subject("account-activation")).thenReturn("EduTest — aktywacja konta");
+        when(emailTemplates.body("account-activation"))
+                .thenReturn("Cześć {{firstName}}, kliknij {{link}} (ważny {{validityDays}} dni)");
 
         service.issueActivation(user());
 

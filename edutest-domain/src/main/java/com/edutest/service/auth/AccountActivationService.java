@@ -1,5 +1,6 @@
 package com.edutest.service.auth;
 
+import com.edutest.notification.EmailTemplateRepository;
 import com.edutest.persistence.entity.auth.PasswordResetTokenEntity;
 import com.edutest.persistence.entity.auth.TokenType;
 import com.edutest.persistence.entity.user.UserEntity;
@@ -25,6 +26,7 @@ public class AccountActivationService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
+    private final EmailTemplateRepository emailTemplates;
 
     @Value("${app.account-activation.token-validity-days:7}")
     private long validityDays;
@@ -46,20 +48,11 @@ public class AccountActivationService {
         tokenRepository.save(entity);
 
         String link = frontendBaseUrl + "/activate-account?token=" + token;
-        String body = String.format("""
-                Cześć %s,
-
-                Twoje konto w EduTest zostało utworzone. Aby je aktywować i ustawić hasło,
-                kliknij poniższy link (ważny %d dni):
-
-                %s
-
-                Jeśli nie spodziewałeś się tej wiadomości, zignoruj ją.
-
-                EduTest
-                """, user.getFirstName(), validityDays, link);
-
-        emailService.send(user.getEmail(), "EduTest — aktywacja konta", body);
+        String body = emailTemplates.body("account-activation")
+                .replace("{{firstName}}", user.getFirstName())
+                .replace("{{validityDays}}", String.valueOf(validityDays))
+                .replace("{{link}}", link);
+        emailService.send(user.getEmail(), emailTemplates.subject("account-activation"), body);
         log.info("Activation token issued for user {}", user.getId());
     }
 

@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 
 /**
  * Dev fallback when no SMTP is configured. Activates when {@code app.mail.enabled=false}.
- * Logs the email to console at INFO level — useful for grabbing reset tokens during local dev.
  */
 @Slf4j
 @Service
@@ -16,10 +15,6 @@ public class LoggingEmailService implements EmailService {
 
     @Override
     public void send(String to, String subject, String body) {
-        log.info("=== EMAIL (logged, not sent) ===");
-        log.info("  To: {}", to);
-        log.info("  Subject: {}", subject);
-        log.info("  Body:\n{}", body);
-        log.info("=== END EMAIL ===");
+        log.info("EMAIL (logged, not sent) — To: {}, Subject: {}", to, subject);
     }
 }

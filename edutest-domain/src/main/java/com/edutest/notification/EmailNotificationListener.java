@@ -20,9 +20,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Listens for domain events and dispatches email notifications.
@@ -59,16 +57,21 @@ public class EmailNotificationListener {
         try {
             Test test = testService.findById(event.testId());
             List<User> students = studentGroupService.getGroupStudents(event.groupId());
-            EmailTemplate template = templates.get("test-assigned-to-group");
 
             log.info("Notifying {} students about test '{}' assignment to group {}",
                     students.size(), test.getTitle(), event.groupId());
 
             for (User student : students) {
-                Map<String, String> vars = testAssignedVars(student, test);
-                emailService.send(student.getEmail(),
-                        template.renderSubject(vars),
-                        template.renderBody(vars));
+                String subject = templates.subject("test-assigned-to-group")
+                        .replace("{{testTitle}}", test.getTitle());
+                String body = templates.body("test-assigned-to-group")
+                        .replace("{{firstName}}", student.getFirstName())
+                        .replace("{{testTitle}}", test.getTitle())
+                        .replace("{{testDescription}}", nullableText(test.getDescription()))
+                        .replace("{{startDate}}", formatDate(test.getStartDate()))
+                        .replace("{{endDate}}", formatDate(test.getEndDate()))
+                        .replace("{{timeLimit}}", test.getTimeLimit() != null ? test.getTimeLimit() + " min" : DASH);
+                emailService.send(student.getEmail(), subject, body);
             }
         } catch (Exception e) {
             // Listener failures must not bubble up — the event publisher already committed
@@ -86,40 +89,21 @@ public class EmailNotificationListener {
                     .orElseThrow(() -> new IllegalStateException(
                             "Student not found: " + event.studentId()));
             Test test = testService.findById(event.testId());
-            EmailTemplate template = templates.get("test-graded");
 
-            Map<String, String> vars = testGradedVars(student, test.getTitle(),
-                    event.totalScore(), event.maxScore());
-            emailService.send(student.getEmail(),
-                    template.renderSubject(vars),
-                    template.renderBody(vars));
+            String subject = templates.subject("test-graded")
+                    .replace("{{testTitle}}", test.getTitle());
+            String body = templates.body("test-graded")
+                    .replace("{{firstName}}", student.getFirstName())
+                    .replace("{{testTitle}}", test.getTitle())
+                    .replace("{{totalScore}}", formatScore(event.totalScore()))
+                    .replace("{{maxScore}}", formatScore(event.maxScore()));
+            emailService.send(student.getEmail(), subject, body);
             log.info("Notified student {} about graded attempt {} (score {}/{})",
                     student.getId(), event.attemptId(), event.totalScore(), event.maxScore());
         } catch (Exception e) {
             log.error("Failed to notify student about graded attempt (attemptId={}, studentId={}): {}",
                     event.attemptId(), event.studentId(), e.getMessage(), e);
         }
-    }
-
-    private static Map<String, String> testAssignedVars(User student, Test test) {
-        Map<String, String> v = new HashMap<>();
-        v.put("firstName", student.getFirstName());
-        v.put("testTitle", test.getTitle());
-        v.put("testDescription", nullableText(test.getDescription()));
-        v.put("startDate", formatDate(test.getStartDate()));
-        v.put("endDate", formatDate(test.getEndDate()));
-        v.put("timeLimit", test.getTimeLimit() != null ? test.getTimeLimit() + " min" : DASH);
-        return v;
-    }
-
-    private static Map<String, String> testGradedVars(UserEntity student, String testTitle,
-                                                       Float totalScore, Float maxScore) {
-        Map<String, String> v = new HashMap<>();
-        v.put("firstName", student.getFirstName());
-        v.put("testTitle", testTitle);
-        v.put("totalScore", formatScore(totalScore));
-        v.put("maxScore", formatScore(maxScore));
-        return v;
     }
 
     private static String nullableText(String s) {

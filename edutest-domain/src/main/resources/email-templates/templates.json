@@ -31,6 +31,36 @@
         "",
         "EduTest"
       ]
+    },
+    "password-reset": {
+      "subject": "EduTest — reset hasła",
+      "body": [
+        "Cześć {{firstName}},",
+        "",
+        "Otrzymaliśmy prośbę o zresetowanie hasła do Twojego konta w EduTest.",
+        "Aby ustawić nowe hasło, kliknij poniższy link (ważny {{validityMinutes}} minut):",
+        "",
+        "{{link}}",
+        "",
+        "Jeśli to nie Ty inicjowałeś tę prośbę, zignoruj tę wiadomość — Twoje hasło pozostaje bez zmian.",
+        "",
+        "EduTest"
+      ]
+    },
+    "account-activation": {
+      "subject": "EduTest — aktywacja konta",
+      "body": [
+        "Cześć {{firstName}},",
+        "",
+        "Twoje konto w EduTest zostało utworzone. Aby je aktywować i ustawić hasło,",
+        "kliknij poniższy link (ważny {{validityDays}} dni):",
+        "",
+        "{{link}}",
+        "",
+        "Jeśli nie spodziewałeś się tej wiadomości, zignoruj ją.",
+        "",
+        "EduTest"
+      ]
     }
   }
 }

@@ -1,5 +1,6 @@
 package com.edutest.service.auth;
 
+import com.edutest.notification.EmailTemplateRepository;
 import com.edutest.persistence.entity.auth.PasswordResetTokenEntity;
 import com.edutest.persistence.entity.auth.TokenType;
 import com.edutest.persistence.entity.user.UserEntity;
@@ -35,17 +36,11 @@ import static org.mockito.Mockito.when;
 @MockitoSettings(strictness = Strictness.LENIENT)
 class PasswordResetServiceTest {
 
-    @Mock
-    private PasswordResetTokenJpaRepository tokenRepository;
-
-    @Mock
-    private UserRepository userRepository;
-
-    @Mock
-    private PasswordEncoder passwordEncoder;
-
-    @Mock
-    private EmailService emailService;
+    @Mock private PasswordResetTokenJpaRepository tokenRepository;
+    @Mock private UserRepository userRepository;
+    @Mock private PasswordEncoder passwordEncoder;
+    @Mock private EmailService emailService;
+    @Mock private EmailTemplateRepository emailTemplates;
 
     @InjectMocks
     private PasswordResetService service;
@@ -59,9 +54,11 @@ class PasswordResetServiceTest {
         user.setEmail("alice@example.com");
         user.setFirstName("Alice");
 
-        // @Value-injected fields
         ReflectionTestUtils.setField(service, "validityMinutes", 30L);
         ReflectionTestUtils.setField(service, "frontendBaseUrl", "http://localhost:4200");
+        when(emailTemplates.subject("password-reset")).thenReturn("EduTest — reset hasła");
+        when(emailTemplates.body("password-reset"))
+                .thenReturn("Cześć {{firstName}}, kliknij {{link}} (ważny {{validityMinutes}} min)");
     }
 
     @Nested

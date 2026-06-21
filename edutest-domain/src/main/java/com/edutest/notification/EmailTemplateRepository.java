@@ -19,10 +19,9 @@ import java.util.Map;
 /**
  * Loads email templates from JSON at startup.
  *
- * Default location: classpath:email-templates/templates.json. Can be overridden via
- * {@code app.email.templates-location} for per-environment customization.
- *
- * Templates are immutable after load — not hot-reloaded. Restart to pick up changes.
+ * Default location: classpath:email-templates/templates.json. Override via
+ * {@code app.email.templates-location} for per-environment customisation.
+ * Templates are immutable after load — restart to pick up changes.
  */
 @Slf4j
 @Component
@@ -34,7 +33,9 @@ public class EmailTemplateRepository {
     @Value("${app.email.templates-location:classpath:email-templates/templates.json}")
     private Resource templatesResource;
 
-    private final Map<String, EmailTemplate> templates = new HashMap<>();
+    private record Template(String subject, String body) {}
+
+    private final Map<String, Template> templates = new HashMap<>();
 
     @PostConstruct
     void load() throws IOException {
@@ -50,14 +51,14 @@ public class EmailTemplateRepository {
                 String name = entry.getKey();
                 JsonNode node = entry.getValue();
                 String subject = node.path("subject").asText("");
-                List<String> body = new ArrayList<>();
+                List<String> lines = new ArrayList<>();
                 JsonNode bodyNode = node.path("body");
                 if (bodyNode.isArray()) {
-                    bodyNode.forEach(line -> body.add(line.asText("")));
+                    bodyNode.forEach(line -> lines.add(line.asText("")));
                 } else if (bodyNode.isTextual()) {
-                    body.add(bodyNode.asText());
+                    lines.add(bodyNode.asText());
                 }
-                templates.put(name, new EmailTemplate(subject, List.copyOf(body)));
+                templates.put(name, new Template(subject, String.join("\n", lines)));
             });
 
             log.info("Loaded {} email templates from {}", templates.size(),
@@ -65,8 +66,16 @@ public class EmailTemplateRepository {
         }
     }
 
-    public EmailTemplate get(String name) {
-        EmailTemplate tpl = templates.get(name);
+    public String subject(String name) {
+        return find(name).subject();
+    }
+
+    public String body(String name) {
+        return find(name).body();
+    }
+
+    private Template find(String name) {
+        Template tpl = templates.get(name);
         if (tpl == null) {
             throw new IllegalArgumentException("No email template named: " + name);
         }
