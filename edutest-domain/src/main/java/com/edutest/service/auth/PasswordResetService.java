@@ -85,6 +85,7 @@ public class PasswordResetService {
     @Transactional(readOnly = true)
     public boolean isTokenValid(String token) {
         return tokenRepository.findByToken(token)
+                .filter(t -> t.getType() == TokenType.RESET)
                 .map(PasswordResetTokenEntity::isValid)
                 .orElse(false);
     }
@@ -98,6 +99,9 @@ public class PasswordResetService {
         PasswordResetTokenEntity entity = tokenRepository.findByToken(token)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid reset token"));
 
+        if (entity.getType() != TokenType.RESET) {
+            throw new IllegalArgumentException("Invalid reset token");
+        }
         if (!entity.isValid()) {
             throw new IllegalArgumentException(
                     entity.isUsed() ? "This reset link has already been used" : "Reset link expired");

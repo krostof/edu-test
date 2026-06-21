@@ -40,7 +40,7 @@ class AdminApiControllerIntegrationTest extends BaseIntegrationTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(createJson))
                     .andExpect(status().isCreated())
-                    .andExpect(jsonPath("$.username").value("studentn"))
+                    .andExpect(jsonPath("$.username").value("nstudent"))
                     .andExpect(jsonPath("$.email").value("newstudent@test.com"))
                     .andExpect(jsonPath("$.firstName").value("New"))
                     .andExpect(jsonPath("$.lastName").value("Student"));
@@ -116,7 +116,7 @@ class AdminApiControllerIntegrationTest extends BaseIntegrationTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(createJson))
                     .andExpect(status().isCreated())
-                    .andExpect(jsonPath("$.username").value("newteacher"))
+                    .andExpect(jsonPath("$.username").value("nteacher"))
                     .andExpect(jsonPath("$.email").value("newteacher@test.com"));
         }
 

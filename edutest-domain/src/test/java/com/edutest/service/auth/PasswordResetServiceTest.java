@@ -1,6 +1,7 @@
 package com.edutest.service.auth;
 
 import com.edutest.persistence.entity.auth.PasswordResetTokenEntity;
+import com.edutest.persistence.entity.auth.TokenType;
 import com.edutest.persistence.entity.user.UserEntity;
 import com.edutest.persistence.repository.PasswordResetTokenJpaRepository;
 import com.edutest.persistence.repository.UserRepository;
@@ -239,6 +240,23 @@ class PasswordResetServiceTest {
             assertThatThrownBy(() -> service.completeReset("abc", "newPass1"))
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessageContaining("already been used");
+            verify(userRepository, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("Rejects activation token (wrong type)")
+        void rejectsActivationToken() {
+            PasswordResetTokenEntity activationToken = PasswordResetTokenEntity.builder()
+                    .token("activation-token")
+                    .user(user)
+                    .type(TokenType.ACTIVATION)
+                    .expiresAt(LocalDateTime.now().plusMinutes(30))
+                    .build();
+            when(tokenRepository.findByToken("activation-token")).thenReturn(Optional.of(activationToken));
+
+            assertThatThrownBy(() -> service.completeReset("activation-token", "newPassword123"))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("Invalid reset token");
             verify(userRepository, never()).save(any());
         }
     }
