@@ -158,3 +158,49 @@ auth_reset-password_validate:
           application/json:
             schema:
               $ref: ../components/_schemas.yaml#/TokenValidationResponse
+auth_activate:
+  post:
+    tags:
+      - Authentication
+    summary: Activate account and set password
+    description: Set the initial password using a valid activation token
+    operationId: activateAccount
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/_schemas.yaml#/ActivateAccountRequest
+    responses:
+      '200':
+        description: Account activated
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/MessageResponse
+      '400':
+        description: Invalid or expired token
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/ErrorResponse
+auth_activate_validate:
+  get:
+    tags:
+      - Authentication
+    summary: Validate an account activation token
+    description: Check whether an activation token is still valid
+    operationId: validateActivationToken
+    parameters:
+      - name: token
+        in: query
+        required: true
+        schema:
+          type: string
+    responses:
+      '200':
+        description: Token validity result
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/TokenValidationResponse

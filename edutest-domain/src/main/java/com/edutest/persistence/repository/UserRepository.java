@@ -72,4 +72,7 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
     @Modifying
     @Query(value = "UPDATE users SET deleted_at = NULL WHERE id = :id", nativeQuery = true)
     void restoreById(@Param("id") Long id);
+
+    @Query(value = "SELECT nextval('student_number_seq')", nativeQuery = true)
+    Long nextStudentNumber();
 }

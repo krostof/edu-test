@@ -42,6 +42,10 @@ paths:
     $ref: './paths/auth.yaml#/auth_reset-password'
   /auth/reset-password/validate:
     $ref: './paths/auth.yaml#/auth_reset-password_validate'
+  /auth/activate:
+    $ref: './paths/auth.yaml#/auth_activate'
+  /auth/activate/validate:
+    $ref: './paths/auth.yaml#/auth_activate_validate'
   /auth/logout:
     $ref: './paths/auth.yaml#/auth_logout'
   /users/profile:

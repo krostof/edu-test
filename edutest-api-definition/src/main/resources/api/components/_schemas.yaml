@@ -100,6 +100,18 @@ ResetPasswordRequest:
       type: string
       minLength: 6
       maxLength: 100
+ActivateAccountRequest:
+  type: object
+  required:
+    - token
+    - newPassword
+  properties:
+    token:
+      type: string
+    newPassword:
+      type: string
+      minLength: 6
+      maxLength: 100
 TokenValidationResponse:
   type: object
   properties:
@@ -194,8 +206,6 @@ CreateStudentRequest:
     - email
     - firstName
     - lastName
-    - studentNumber
-    - password
   properties:
     email:
       type: string
@@ -209,14 +219,6 @@ CreateStudentRequest:
       type: string
       minLength: 2
       maxLength: 50
-    studentNumber:
-      type: string
-      minLength: 1
-      maxLength: 20
-    password:
-      type: string
-      minLength: 6
-      maxLength: 100
     groupId:
       type: integer
       format: int64
@@ -224,17 +226,11 @@ CreateStudentRequest:
 CreateTeacherRequest:
   type: object
   required:
-    - username
     - email
     - firstName
     - lastName
     - employeeId
-    - password
   properties:
-    username:
-      type: string
-      minLength: 3
-      maxLength: 50
     email:
       type: string
       format: email
@@ -251,10 +247,6 @@ CreateTeacherRequest:
       type: string
       minLength: 1
       maxLength: 20
-    password:
-      type: string
-      minLength: 6
-      maxLength: 100
 UserPageResponse:
   type: object
   properties:
