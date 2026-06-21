@@ -1,6 +1,7 @@
 package com.edutest.service.auth;
 
 import com.edutest.persistence.entity.auth.PasswordResetTokenEntity;
+import com.edutest.persistence.entity.auth.TokenType;
 import com.edutest.persistence.entity.user.UserEntity;
 import com.edutest.persistence.repository.PasswordResetTokenJpaRepository;
 import com.edutest.persistence.repository.UserRepository;
@@ -54,6 +55,7 @@ public class PasswordResetService {
         PasswordResetTokenEntity entity = PasswordResetTokenEntity.builder()
                 .token(token)
                 .user(user)
+                .type(TokenType.RESET)
                 .expiresAt(LocalDateTime.now().plusMinutes(validityMinutes))
                 .build();
         tokenRepository.save(entity);
