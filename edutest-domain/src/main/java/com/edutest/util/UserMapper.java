@@ -127,27 +127,23 @@ public class UserMapper {
         };
     }
 
-    public UserEntity toStudentEntity(CreateStudentRequest request, String encodedPassword) {
+    public UserEntity toStudentEntity(CreateStudentRequest request) {
         UserEntity entity = new UserEntity();
         entity.setEmail(request.getEmail());
-        entity.setPassword(encodedPassword);
         entity.setFirstName(request.getFirstName());
         entity.setLastName(request.getLastName());
-        entity.setStudentNumber(request.getStudentNumber());
         entity.addRole(UserEntityRole.STUDENT);
-        entity.setIsActive(true);
+        entity.setIsActive(false);
         return entity;
     }
 
-    public UserEntity toTeacherEntity(CreateTeacherRequest request, String encodedPassword) {
+    public UserEntity toTeacherEntity(CreateTeacherRequest request) {
         UserEntity entity = new UserEntity();
-        entity.setUsername(request.getUsername());
         entity.setEmail(request.getEmail());
-        entity.setPassword(encodedPassword);
         entity.setFirstName(request.getFirstName());
         entity.setLastName(request.getLastName());
         entity.addRole(UserEntityRole.TEACHER);
-        entity.setIsActive(true);
+        entity.setIsActive(false);
         return entity;
     }
 

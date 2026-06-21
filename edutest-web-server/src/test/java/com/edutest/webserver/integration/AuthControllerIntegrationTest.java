@@ -1,8 +1,11 @@
 package com.edutest.webserver.integration;
 
+import com.edutest.persistence.entity.auth.TokenType;
+import com.edutest.persistence.repository.PasswordResetTokenJpaRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 
 import static org.hamcrest.Matchers.*;
@@ -10,6 +13,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 class AuthControllerIntegrationTest extends BaseIntegrationTest {
+
+    @Autowired
+    private PasswordResetTokenJpaRepository tokenRepository;
 
     @Nested
     @DisplayName("POST /api/auth/login")
@@ -282,6 +288,94 @@ class AuthControllerIntegrationTest extends BaseIntegrationTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(refreshJson))
                     .andExpect(status().isUnauthorized());
+        }
+    }
+
+    @Nested
+    @DisplayName("POST /api/auth/activate")
+    class ActivationTests {
+
+        @Test
+        @DisplayName("Created student cannot login until activated, then can after activation")
+        void createdStudentCannotLoginUntilActivated() throws Exception {
+            String adminToken = loginAndGetToken(ADMIN_USERNAME);
+
+            // Create student via admin API — account is inactive, no password set
+            String createJson = """
+                {
+                    "email": "activate@test.com",
+                    "firstName": "Active",
+                    "lastName": "User"
+                }
+                """;
+
+            String createResponse = mockMvc.perform(post("/api/admin/students")
+                            .header("Authorization", "Bearer " + adminToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(createJson))
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.isActive").value(false))
+                    .andReturn().getResponse().getContentAsString();
+
+            String generatedUsername = objectMapper.readTree(createResponse).get("username").asText();
+
+            // Login should fail — account inactive, no password
+            String loginJson = String.format("""
+                {
+                    "username": "%s",
+                    "password": "anything"
+                }
+                """, generatedUsername);
+
+            mockMvc.perform(post("/api/auth/login")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(loginJson))
+                    .andExpect(status().isUnauthorized());
+
+            // Retrieve activation token from repository
+            String activationToken = tokenRepository.findAll().stream()
+                    .filter(t -> t.getType() == TokenType.ACTIVATION)
+                    .filter(t -> t.getUser().getUsername().equals(generatedUsername))
+                    .findFirst()
+                    .orElseThrow(() -> new AssertionError("No activation token found for user " + generatedUsername))
+                    .getToken();
+
+            // Activate account with a new password
+            String activateJson = String.format("""
+                {
+                    "token": "%s",
+                    "newPassword": "secret1"
+                }
+                """, activationToken);
+
+            mockMvc.perform(post("/api/auth/activate")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(activateJson))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.message").value("Konto zostało aktywowane."));
+
+            // Login now succeeds
+            String loginAfterActivation = String.format("""
+                {
+                    "username": "%s",
+                    "password": "secret1"
+                }
+                """, generatedUsername);
+
+            mockMvc.perform(post("/api/auth/login")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(loginAfterActivation))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.accessToken").exists());
+        }
+
+        @Test
+        @DisplayName("GET /api/auth/activate/validate returns false for invalid token")
+        void validateActivationTokenReturnsFalseForInvalidToken() throws Exception {
+            mockMvc.perform(get("/api/auth/activate/validate")
+                            .param("token", "nonexistenttoken123"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.valid").value(false));
         }
     }
 

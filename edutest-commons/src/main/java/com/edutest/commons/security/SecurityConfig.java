@@ -111,6 +111,8 @@ public class SecurityConfig {
                                 "/api/auth/forgot-password",
                                 "/api/auth/reset-password",
                                 "/api/auth/reset-password/validate",
+                                "/api/auth/activate",
+                                "/api/auth/activate/validate",
                                 "/api/auth/test/**",
                                 "/error"
                         ).permitAll()

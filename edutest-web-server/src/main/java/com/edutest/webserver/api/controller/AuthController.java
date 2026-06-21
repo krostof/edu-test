@@ -1,6 +1,7 @@
 package com.edutest.webserver.api.controller;
 
 import com.edutest.api.AuthenticationApi;
+import com.edutest.api.model.ActivateAccountRequest;
 import com.edutest.api.model.ForgotPasswordRequest;
 import com.edutest.api.model.LoginRequest;
 import com.edutest.api.model.LoginResponse;
@@ -14,6 +15,7 @@ import com.edutest.api.model.TokenValidationResponse;
 import com.edutest.api.model.UserProfile;
 import com.edutest.api.model.UserRole;
 import com.edutest.api.model.UserSecurity;
+import com.edutest.service.auth.AccountActivationService;
 import com.edutest.commons.security.JwtTokenProvider;
 import com.edutest.persistence.entity.auth.RefreshTokenEntity;
 import com.edutest.persistence.entity.user.UserEntity;
@@ -50,6 +52,7 @@ public class AuthController implements AuthenticationApi {
     private final RefreshTokenService refreshTokenService;
     private final UserMapper userMapper;
     private final PasswordResetService passwordResetService;
+    private final AccountActivationService accountActivationService;
 
     @Value("${app.jwtExpirationMs:86400000}")
     private long jwtExpirationMs;
@@ -62,7 +65,8 @@ public class AuthController implements AuthenticationApi {
             @Qualifier("securityUserProfileMapper") UserProfileMapper userProfileMapper,
             RefreshTokenService refreshTokenService,
             UserMapper userMapper,
-            PasswordResetService passwordResetService) {
+            PasswordResetService passwordResetService,
+            AccountActivationService accountActivationService) {
         this.authenticationManager = authenticationManager;
         this.tokenProvider = tokenProvider;
         this.loginAndRegisterFacade = loginAndRegisterFacade;
@@ -71,6 +75,7 @@ public class AuthController implements AuthenticationApi {
         this.refreshTokenService = refreshTokenService;
         this.userMapper = userMapper;
         this.passwordResetService = passwordResetService;
+        this.accountActivationService = accountActivationService;
     }
 
     @Override
@@ -184,6 +189,19 @@ public class AuthController implements AuthenticationApi {
     public ResponseEntity<MessageResponse> resetPassword(ResetPasswordRequest resetPasswordRequest) {
         passwordResetService.completeReset(resetPasswordRequest.getToken(), resetPasswordRequest.getNewPassword());
         return ResponseEntity.ok(new MessageResponse().message("Hasło zostało zmienione."));
+    }
+
+    @Override
+    public ResponseEntity<MessageResponse> activateAccount(ActivateAccountRequest activateAccountRequest) {
+        accountActivationService.completeActivation(
+                activateAccountRequest.getToken(), activateAccountRequest.getNewPassword());
+        return ResponseEntity.ok(new MessageResponse().message("Konto zostało aktywowane."));
+    }
+
+    @Override
+    public ResponseEntity<TokenValidationResponse> validateActivationToken(String token) {
+        boolean valid = accountActivationService.isTokenValid(token);
+        return ResponseEntity.ok(new TokenValidationResponse().valid(valid));
     }
 
     @Override
