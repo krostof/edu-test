@@ -1,13 +1,14 @@
 package com.edutest.service.answer;
 
 import com.edutest.dto.TestSubmissionResultDto;
-import com.edutest.persistance.entity.assigment.common.AssignmentAnswerEntity;
-import com.edutest.persistance.entity.assigment.singlechoice.SingleChoiceAnswerEntity;
-import com.edutest.persistance.entity.assigment.singlechoice.SingleChoiceAssignmentEntityEntity;
-import com.edutest.persistance.entity.test.TestAttemptEntity;
-import com.edutest.persistance.entity.test.TestEntity;
-import com.edutest.persistance.entity.user.UserEntity;
-import com.edutest.persistance.repository.*;
+import com.edutest.persistence.entity.assignment.common.AssignmentAnswerEntity;
+import com.edutest.persistence.entity.assignment.singlechoice.SingleChoiceAnswerEntity;
+import com.edutest.persistence.entity.assignment.singlechoice.SingleChoiceAssignmentEntity;
+import com.edutest.persistence.entity.test.TestAttemptEntity;
+import com.edutest.persistence.entity.test.TestEntity;
+import com.edutest.persistence.entity.user.UserEntity;
+import com.edutest.persistence.repository.*;
+import com.edutest.service.attempt.AttemptAccessValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -47,6 +49,9 @@ class TestSubmissionServiceTest {
 
     @Mock
     private ApplicationEventPublisher eventPublisher;
+
+    @Spy
+    private AttemptAccessValidator attemptAccessValidator = new AttemptAccessValidator();
 
     @InjectMocks
     private TestSubmissionService testSubmissionService;
@@ -139,9 +144,9 @@ class TestSubmissionServiceTest {
         @Test
         @DisplayName("Should auto-grade choice answers on submission")
         void shouldAutoGradeChoiceAnswers() {
-            SingleChoiceAssignmentEntityEntity singleChoiceAssignment = new SingleChoiceAssignmentEntityEntity();
+            SingleChoiceAssignmentEntity singleChoiceAssignment = new SingleChoiceAssignmentEntity();
             singleChoiceAssignment.setId(1L);
-            singleChoiceAssignment.setPoints(10);
+            singleChoiceAssignment.setPoints(10f);
 
             SingleChoiceAnswerEntity singleChoiceAnswer = mock(SingleChoiceAnswerEntity.class);
             when(singleChoiceAnswer.getAssignmentEntity()).thenReturn(singleChoiceAssignment);
@@ -158,9 +163,9 @@ class TestSubmissionServiceTest {
         @Test
         @DisplayName("Should not re-grade already graded answers")
         void shouldNotRegradeAlreadyGradedAnswers() {
-            SingleChoiceAssignmentEntityEntity assignment = new SingleChoiceAssignmentEntityEntity();
+            SingleChoiceAssignmentEntity assignment = new SingleChoiceAssignmentEntity();
             assignment.setId(1L);
-            assignment.setPoints(10);
+            assignment.setPoints(10f);
 
             SingleChoiceAnswerEntity answer = mock(SingleChoiceAnswerEntity.class);
             when(answer.getAssignmentEntity()).thenReturn(assignment);

@@ -20,18 +20,4 @@ public class TestCase {
     private String description;
     private Float weight;
     private Long version;
-
-    public boolean matches(String actualOutput) {
-        if (expectedOutput == null && actualOutput == null) {
-            return true;
-        }
-        if (expectedOutput == null || actualOutput == null) {
-            return false;
-        }
-
-        String normalizedExpected = expectedOutput.trim();
-        String normalizedActual = actualOutput.trim();
-
-        return normalizedExpected.equals(normalizedActual);
-    }
 }

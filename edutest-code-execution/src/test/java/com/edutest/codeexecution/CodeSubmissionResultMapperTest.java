@@ -1,11 +1,11 @@
 package com.edutest.codeexecution;
 
-import com.edutest.persistance.entity.assigment.coding.CodingAssignmentEntity;
-import com.edutest.persistance.entity.assigment.coding.TestCaseEntity;
-import com.edutest.persistance.entity.code.CodeSubmissionEntity;
-import com.edutest.persistance.entity.code.CompilationStatusEnum;
-import com.edutest.persistance.entity.code.ExecutionStatusEnum;
-import com.edutest.persistance.entity.test.TestCaseResultEntity;
+import com.edutest.persistence.entity.assignment.coding.CodingAssignmentEntity;
+import com.edutest.persistence.entity.assignment.coding.TestCaseEntity;
+import com.edutest.persistence.entity.code.CodeSubmissionEntity;
+import com.edutest.persistence.entity.code.CompilationStatusEnum;
+import com.edutest.persistence.entity.code.ExecutionStatusEnum;
+import com.edutest.persistence.entity.test.TestCaseResultEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,7 +30,7 @@ class CodeSubmissionResultMapperTest {
         mapper = new CodeSubmissionResultMapper();
 
         assignment = new CodingAssignmentEntity();
-        assignment.setPoints(10);
+        assignment.setPoints(10f);
 
         tc1 = newTestCase(1L);
         tc2 = newTestCase(2L);

@@ -1,12 +1,12 @@
 package com.edutest.service.attachment;
 
-import com.edutest.persistance.entity.attachment.AttachmentEntity;
-import com.edutest.persistance.entity.test.TestAttemptEntity;
-import com.edutest.persistance.entity.user.UserEntity;
-import com.edutest.persistance.repository.AssignmentJpaRepository;
-import com.edutest.persistance.repository.AttachmentRepository;
-import com.edutest.persistance.repository.TestAttemptJpaRepository;
-import com.edutest.persistance.repository.UserRepository;
+import com.edutest.persistence.entity.attachment.AttachmentEntity;
+import com.edutest.persistence.entity.test.TestAttemptEntity;
+import com.edutest.persistence.entity.user.UserEntity;
+import com.edutest.persistence.repository.AssignmentJpaRepository;
+import com.edutest.persistence.repository.AttachmentRepository;
+import com.edutest.persistence.repository.TestAttemptJpaRepository;
+import com.edutest.persistence.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -62,7 +62,7 @@ public class AttachmentService {
             Long attemptId,
             Long assignmentId,
             Long userId,
-            MultipartFile file) throws IOException {
+            MultipartFile file) {
 
         log.info("Uploading attachment for attempt {} assignment {} by user {}",
                 attemptId, assignmentId, userId);
@@ -101,20 +101,22 @@ public class AttachmentService {
         // Check if attachments are allowed for this assignment
         // Note: For now we allow all assignments, but could add validation here
 
-        // Create storage directory if not exists
         Path uploadDir = Paths.get(storagePath);
-        if (!Files.exists(uploadDir)) {
-            Files.createDirectories(uploadDir);
-        }
 
         // Generate unique filename
         String originalFilename = file.getOriginalFilename();
         String extension = getFileExtension(originalFilename);
         String storedFilename = UUID.randomUUID().toString() + (extension.isEmpty() ? "" : "." + extension);
-
-        // Store file
         Path targetPath = uploadDir.resolve(storedFilename);
-        Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+
+        try {
+            if (!Files.exists(uploadDir)) {
+                Files.createDirectories(uploadDir);
+            }
+            Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            throw new FileStorageException("Failed to store attachment file: " + originalFilename, e);
+        }
 
         // Get user
         UserEntity user = userRepository.findById(userId)

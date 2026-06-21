@@ -3,23 +3,22 @@ package com.edutest.service.teacher;
 import com.edutest.dto.AnswerReviewDto;
 import com.edutest.dto.GradeAnswerRequestDto;
 import com.edutest.event.AnswerGradedEvent;
-import com.edutest.persistance.entity.assigment.AssignmentType;
-import com.edutest.persistance.entity.assigment.coding.CodingAssignmentEntity;
-import com.edutest.persistance.entity.code.CodeSubmissionEntity;
-import com.edutest.persistance.entity.test.TestAttemptEntity;
-import com.edutest.persistance.entity.test.TestEntity;
-import com.edutest.persistance.entity.user.UserEntity;
-import com.edutest.persistance.repository.AssignmentAnswerJpaRepository;
-import com.edutest.persistance.repository.AssignmentJpaRepository;
-import com.edutest.persistance.repository.ChoiceOptionJpaRepository;
-import com.edutest.persistance.repository.CodeSubmissionJpaRepository;
-import com.edutest.persistance.repository.TestAttemptJpaRepository;
+import com.edutest.persistence.entity.assignment.AssignmentType;
+import com.edutest.persistence.entity.assignment.coding.CodingAssignmentEntity;
+import com.edutest.persistence.entity.code.CodeSubmissionEntity;
+import com.edutest.persistence.entity.test.TestAttemptEntity;
+import com.edutest.persistence.entity.test.TestEntity;
+import com.edutest.persistence.entity.user.UserEntity;
+import com.edutest.persistence.repository.AssignmentAnswerJpaRepository;
+import com.edutest.persistence.repository.AssignmentJpaRepository;
+import com.edutest.persistence.repository.ChoiceOptionJpaRepository;
+import com.edutest.persistence.repository.CodeSubmissionJpaRepository;
+import com.edutest.persistence.repository.TestAttemptJpaRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
@@ -51,7 +50,6 @@ class ManualGradingServiceCodingTest {
     @Mock private ChoiceOptionJpaRepository choiceOptionRepository;
     @Mock private ApplicationEventPublisher eventPublisher;
 
-    @InjectMocks
     private ManualGradingService service;
 
     private TestEntity testEntity;
@@ -62,6 +60,16 @@ class ManualGradingServiceCodingTest {
 
     @BeforeEach
     void setUp() {
+        // Real mapper (pure entity->DTO function) so the returned AnswerReviewDto is asserted end-to-end;
+        // only its ChoiceOptionJpaRepository dependency is mocked (unused on the CODING path).
+        service = new ManualGradingService(
+                testAttemptRepository,
+                assignmentRepository,
+                answerRepository,
+                codeSubmissionRepository,
+                eventPublisher,
+                new AnswerReviewDtoMapper(choiceOptionRepository));
+
         testEntity = new TestEntity();
         testEntity.setId(1L);
 
@@ -79,7 +87,7 @@ class ManualGradingServiceCodingTest {
         assignment.setId(5L);
         assignment.setTestEntity(testEntity);
         assignment.setTitle("Reverse a string");
-        assignment.setPoints(10);
+        assignment.setPoints(10f);
 
         submission = CodeSubmissionEntity.builder()
                 .assignment(assignment)
@@ -200,7 +208,7 @@ class ManualGradingServiceCodingTest {
 
         assertThatThrownBy(() -> service.gradeAnswer(1L, 10L, 5L, request))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("max points (10)");
+                .hasMessageContaining("max points (10.0)");
         verify(codeSubmissionRepository, never()).save(any());
     }
 

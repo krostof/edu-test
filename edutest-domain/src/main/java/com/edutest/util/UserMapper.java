@@ -2,11 +2,13 @@ package com.edutest.util;
 
 import com.edutest.api.model.CreateStudentRequest;
 import com.edutest.api.model.CreateTeacherRequest;
+    import com.edutest.api.model.UserPageResponse;
 import com.edutest.api.model.UserProfile;
 import com.edutest.domain.user.User;
 import com.edutest.domain.user.UserRole;
-import com.edutest.persistance.entity.user.UserEntity;
-import com.edutest.persistance.entity.user.UserEntityRole;
+import com.edutest.persistence.entity.user.UserEntity;
+import com.edutest.persistence.entity.user.UserEntityRole;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 
 import java.util.HashSet;
@@ -55,6 +57,17 @@ public class UserMapper {
         };
     }
 
+    public UserProfile toUserProfile(User user) {
+        UserProfile profile = new UserProfile();
+        profile.setId(user.getId());
+        profile.setUsername(user.getUsername());
+        profile.setEmail(user.getEmail());
+        profile.setFirstName(user.getFirstName());
+        profile.setLastName(user.getLastName());
+        profile.setIsActive(user.getIsActive());
+        return profile;
+    }
+
     public UserProfile toUserProfile(UserEntity entity) {
         UserProfile userProfile = new UserProfile();
         userProfile.setId(entity.getId());
@@ -85,6 +98,21 @@ public class UserMapper {
             case TEACHER -> com.edutest.api.model.UserRole.TEACHER;
             case ADMIN -> com.edutest.api.model.UserRole.ADMIN;
         };
+    }
+
+    public UserPageResponse toUserPageResponse(Page<UserEntity> userPage) {
+        UserPageResponse response = new UserPageResponse();
+        response.setContent(userPage.getContent().stream()
+                .map(this::toUserProfile)
+                .toList());
+        response.setTotalElements(userPage.getTotalElements());
+        response.setTotalPages(userPage.getTotalPages());
+        response.setNumber(userPage.getNumber());
+        response.setSize(userPage.getSize());
+        response.setNumberOfElements(userPage.getNumberOfElements());
+        response.setFirst(userPage.isFirst());
+        response.setLast(userPage.isLast());
+        return response;
     }
 
     public UserEntityRole toEntityRole(com.edutest.api.model.UserRole role) {

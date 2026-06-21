@@ -1,7 +1,7 @@
 package com.edutest.webserver.service;
 
 import com.edutest.commons.util.StringUtil;
-import com.edutest.persistance.repository.UserRepository;
+import com.edutest.persistence.repository.UserRepository;
 import com.edutest.service.port.LoginGeneratorPort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

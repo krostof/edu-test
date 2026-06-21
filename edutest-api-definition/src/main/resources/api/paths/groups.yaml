@@ -1,0 +1,316 @@
+groups:
+  get:
+    tags:
+      - Groups
+    summary: Get groups
+    description: Get groups for current user (teacher gets their groups, student gets their group)
+    operationId: getGroups
+    security:
+      - BearerAuth: []
+    responses:
+      '200':
+        description: Groups retrieved successfully
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../components/_schemas.yaml#/StudentGroup
+  post:
+    tags:
+      - Groups
+    summary: Create new group
+    description: Create new student group (admin only). Only administrators can create groups.
+    operationId: createGroup
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/_schemas.yaml#/CreateGroupRequest
+    responses:
+      '201':
+        description: Group created successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/StudentGroup
+      '403':
+        description: Access denied - admin role required
+groups_deleted:
+  get:
+    tags:
+      - Groups
+    summary: List deleted groups
+    description: List soft-deleted student groups that can be restored (admin only)
+    operationId: getDeletedGroups
+    security:
+      - BearerAuth: []
+    responses:
+      '200':
+        description: Deleted groups retrieved successfully
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../components/_schemas.yaml#/StudentGroup
+      '403':
+        description: Access denied - admin role required
+groups_groupId:
+  get:
+    tags:
+      - Groups
+    summary: Get group by ID
+    description: Get group details and members
+    operationId: getGroupById
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '200':
+        description: Group retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/StudentGroupDetails
+      '404':
+        description: Group not found
+  put:
+    tags:
+      - Groups
+    summary: Update group
+    description: Update group information (teacher only)
+    operationId: updateGroup
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/_schemas.yaml#/UpdateGroupRequest
+    responses:
+      '200':
+        description: Group updated successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/StudentGroup
+      '403':
+        description: Access denied
+      '404':
+        description: Group not found
+  delete:
+    tags:
+      - Groups
+    summary: Delete group
+    description: Delete a student group (admin only)
+    operationId: deleteGroup
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '204':
+        description: Group deleted successfully
+      '403':
+        description: Access denied - admin role required
+      '404':
+        description: Group not found
+groups_groupId_restore:
+  post:
+    tags:
+      - Groups
+    summary: Restore deleted group
+    description: Restore a soft-deleted student group (admin only). Students detached on deletion are re-added, except those who have since joined another group. Test assignments (test_groups) are not restored.
+    operationId: restoreGroup
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '200':
+        description: Group restored successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/StudentGroup
+      '403':
+        description: Access denied - admin role required
+      '404':
+        description: Deleted group not found
+groups_groupId_students:
+  post:
+    tags:
+      - Groups
+    summary: Add student to group
+    description: Add student to group (admin only). Student can only be in one group at a time.
+    operationId: addStudentToGroup
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/_schemas.yaml#/AddStudentRequest
+    responses:
+      '200':
+        description: Student added to group successfully
+      '403':
+        description: Access denied - admin role required
+      '404':
+        description: Group or student not found
+      '409':
+        description: Student is already in another group
+groups_groupId_students_batch:
+  post:
+    tags:
+      - Groups
+    summary: Add multiple students to group
+    description: Add multiple students to group at once (admin only). Students can only be in one group at a time.
+    operationId: addStudentsToGroup
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/_schemas.yaml#/AddStudentsRequest
+    responses:
+      '200':
+        description: Students added to group successfully
+      '403':
+        description: Access denied - admin role required
+      '404':
+        description: Group or student not found
+      '409':
+        description: One or more students are already in another group
+groups_groupId_students_studentId:
+  delete:
+    tags:
+      - Groups
+    summary: Remove student from group
+    description: Remove a student from a group (admin only)
+    operationId: removeStudentFromGroup
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '204':
+        description: Student removed from group successfully
+      '403':
+        description: Access denied - admin role required
+      '404':
+        description: Group or student not found
+groups_groupId_teachers:
+  post:
+    tags:
+      - Groups
+    summary: Add teacher to group
+    description: Add a teacher to group (admin only)
+    operationId: addTeacherToGroup
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/_schemas.yaml#/AddTeacherRequest
+    responses:
+      '200':
+        description: Teacher added to group successfully
+      '403':
+        description: Access denied - admin role required
+      '404':
+        description: Group or teacher not found
+groups_groupId_teachers_teacherId:
+  delete:
+    tags:
+      - Groups
+    summary: Remove teacher from group
+    description: Remove a teacher from a group (admin only)
+    operationId: removeTeacherFromGroup
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: teacherId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '204':
+        description: Teacher removed from group successfully
+      '403':
+        description: Access denied - admin role required
+      '404':
+        description: Group or teacher not found

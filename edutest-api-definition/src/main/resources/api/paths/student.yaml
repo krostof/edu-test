@@ -1,0 +1,60 @@
+student_tests:
+  get:
+    tags:
+      - Student
+    summary: Get student tests
+    description: Get all tests assigned to current student with status information
+    operationId: getStudentTests
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: timeStatus
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+            - ALL
+            - PAST
+            - ACTIVE
+            - UPCOMING
+          default: ALL
+        description: Filter by time status
+    responses:
+      '200':
+        description: Tests retrieved successfully
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../components/_schemas.yaml#/StudentTestResponse
+      '403':
+        description: Access denied - student role required
+student_tests_testId:
+  get:
+    tags:
+      - Student
+    summary: Get student test details
+    description: Get details of a specific test for current student
+    operationId: getStudentTestById
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '200':
+        description: Test retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/StudentTestResponse
+      '403':
+        description: Access denied - student role required
+      '404':
+        description: Test not found or not accessible

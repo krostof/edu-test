@@ -1,0 +1,875 @@
+tests:
+  get:
+    tags:
+      - Tests
+    summary: Get tests
+    description: Get tests for current user
+    operationId: getTests
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: groupId
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+        description: Filter by group ID
+    responses:
+      '200':
+        description: Tests retrieved successfully
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../components/_schemas.yaml#/Test
+  post:
+    tags:
+      - Tests
+    summary: Create new test
+    description: Create new test (teacher only)
+    operationId: createTest
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/_schemas.yaml#/CreateTestRequest
+    responses:
+      '201':
+        description: Test created successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/Test
+      '403':
+        description: Access denied - teacher role required
+tests_testId:
+  get:
+    tags:
+      - Tests
+    summary: Get test by ID
+    description: Get test details
+    operationId: getTestById
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '200':
+        description: Test retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/TestDetails
+      '404':
+        description: Test not found
+  put:
+    tags:
+      - Tests
+    summary: Update test
+    description: Update test information (teacher only)
+    operationId: updateTest
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/_schemas.yaml#/UpdateTestRequest
+    responses:
+      '200':
+        description: Test updated successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/Test
+      '403':
+        description: Access denied
+      '404':
+        description: Test not found
+  delete:
+    tags:
+      - Tests
+    summary: Delete test
+    description: Delete test (teacher only)
+    operationId: deleteTest
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '204':
+        description: Test deleted successfully
+      '403':
+        description: Access denied
+      '404':
+        description: Test not found
+      '409':
+        description: Cannot delete test with existing attempts
+tests_deleted:
+  get:
+    tags:
+      - Tests
+    summary: List deleted tests
+    description: List soft-deleted tests that can be restored (admin only)
+    operationId: getDeletedTests
+    security:
+      - BearerAuth: []
+    responses:
+      '200':
+        description: Deleted tests retrieved successfully
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../components/_schemas.yaml#/Test
+      '403':
+        description: Access denied - admin role required
+tests_testId_restore:
+  post:
+    tags:
+      - Tests
+    summary: Restore deleted test
+    description: Restore a soft-deleted test (admin only). The test and its kept assignments and student attempts become visible again.
+    operationId: restoreTest
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '200':
+        description: Test restored successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/Test
+      '403':
+        description: Access denied - admin role required
+      '404':
+        description: Deleted test not found
+tests_testId_attempts:
+  get:
+    tags:
+      - Tests
+    summary: Get all test attempts (teacher)
+    description: Get paginated list of all attempts for a test with filtering and sorting (teacher only)
+    operationId: getTestAttempts
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: groupId
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+        description: Filter by student group
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+            - IN_PROGRESS
+            - SUBMITTED
+            - GRADED
+        description: Filter by attempt status
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 0
+          minimum: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+          maximum: 100
+      - name: sortBy
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+            - startedAt
+            - finishedAt
+            - score
+            - studentName
+          default: startedAt
+      - name: sortDir
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+            - asc
+            - desc
+          default: desc
+    responses:
+      '200':
+        description: Attempts retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/AttemptPageResponse
+      '403':
+        description: Access denied - teacher role required
+      '404':
+        description: Test not found
+tests_testId_attempts_attemptId_answers:
+  get:
+    tags:
+      - Tests
+    summary: Get all answers for test attempt
+    description: Get all submitted answers for the current test attempt (student only)
+    operationId: getAllAnswers
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: attemptId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '200':
+        description: Answers retrieved successfully
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../components/_schemas.yaml#/AnswerResponse
+      '403':
+        description: Access denied - not your attempt
+      '404':
+        description: Test attempt not found
+tests_testId_attempts_attemptId_answers_assignmentId:
+  get:
+    tags:
+      - Tests
+    summary: Get answer for specific assignment
+    description: Get the submitted answer for a specific assignment in the test attempt
+    operationId: getAnswer
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: attemptId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: assignmentId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '200':
+        description: Answer retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/AnswerResponse
+      '403':
+        description: Access denied - not your attempt
+      '404':
+        description: Answer not found
+  post:
+    tags:
+      - Tests
+    summary: Submit answer for assignment
+    description: Submit or update answer for a specific assignment during test attempt
+    operationId: submitAnswer
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: attemptId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: assignmentId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/_schemas.yaml#/SubmitAnswerRequest
+    responses:
+      '200':
+        description: Answer submitted successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/AnswerResponse
+      '400':
+        description: Invalid answer data
+      '403':
+        description: Access denied - not your attempt
+      '404':
+        description: Test attempt or assignment not found
+      '409':
+        description: Test attempt already completed or time expired
+tests_testId_attempts_attemptId_answers_assignmentId_grade:
+  put:
+    tags:
+      - Tests
+    summary: Grade an answer
+    description: Submit grade and feedback for an answer (teacher only)
+    operationId: gradeAnswer
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: attemptId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: assignmentId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/_schemas.yaml#/GradeAnswerRequest
+    responses:
+      '200':
+        description: Answer graded successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/AnswerReviewResponse
+      '400':
+        description: Invalid score (must be between 0 and max points)
+      '403':
+        description: Access denied - teacher role required
+      '404':
+        description: Answer not found
+tests_testId_attempts_attemptId_answers_assignmentId_review:
+  get:
+    tags:
+      - Tests
+    summary: Get answer for review
+    description: Get detailed answer for teacher review and grading
+    operationId: getAnswerForReview
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: attemptId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: assignmentId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '200':
+        description: Answer retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/AnswerReviewResponse
+      '403':
+        description: Access denied - teacher role required
+      '404':
+        description: Answer not found
+tests_testId_attempts_attemptId_navigation:
+  put:
+    tags:
+      - Tests
+    summary: Update navigation position
+    description: Update current question index for the test attempt
+    operationId: updateNavigation
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: attemptId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/_schemas.yaml#/UpdateNavigationRequest
+    responses:
+      '200':
+        description: Navigation updated successfully
+      '403':
+        description: Access denied - navigation not allowed or not your attempt
+      '404':
+        description: Test attempt not found
+tests_testId_attempts_attemptId_questions_questionIndex:
+  get:
+    tags:
+      - Tests
+    summary: Get question by index
+    description: Get question at specific index with randomized options and previous answer
+    operationId: getQuestionByIndex
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: attemptId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: questionIndex
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 0
+    responses:
+      '200':
+        description: Question retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/QuestionView
+      '403':
+        description: Access denied - not your attempt or navigation not allowed
+      '404':
+        description: Question not found
+tests_testId_attempts_attemptId_results:
+  get:
+    tags:
+      - Tests
+    summary: Get test results
+    description: Get detailed results for a completed test attempt
+    operationId: getTestResults
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: attemptId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '200':
+        description: Results retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/TestResultResponse
+      '403':
+        description: Access denied - test not completed or not your attempt
+      '404':
+        description: Test attempt not found
+tests_testId_attempts_attemptId_state:
+  get:
+    tags:
+      - Tests
+    summary: Get test attempt state
+    description: Get current state of test attempt including progress, remaining time, and question order
+    operationId: getTestAttemptState
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: attemptId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '200':
+        description: Attempt state retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/TestAttemptState
+      '403':
+        description: Access denied - not your attempt
+      '404':
+        description: Test attempt not found
+tests_testId_attempts_attemptId_submit:
+  post:
+    tags:
+      - Tests
+    summary: Submit test attempt
+    description: |
+      Kicks off async grading of the test attempt. Returns immediately with a
+      PENDING status; client polls `/submit-status` until DONE or FAILED.
+    operationId: submitTestAttempt
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: attemptId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '202':
+        description: Submit job accepted; poll /submit-status for completion
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/SubmitStatus
+      '403':
+        description: Access denied - not your attempt
+      '404':
+        description: Test attempt not found
+      '409':
+        description: Test attempt already completed
+tests_testId_attempts_attemptId_submit-status:
+  get:
+    tags:
+      - Tests
+    summary: Poll status of a submit job
+    description: Returns current state of the submit kicked off by POST /submit
+    operationId: getSubmitStatus
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: attemptId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '200':
+        description: Current submit job status
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/SubmitStatus
+      '403':
+        description: Access denied - not your attempt
+      '404':
+        description: Test attempt not found
+tests_testId_attempts_summary:
+  get:
+    tags:
+      - Tests
+    summary: Get test statistics summary
+    description: Get aggregate statistics for all attempts of a test (teacher only)
+    operationId: getTestAttemptsSummary
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '200':
+        description: Statistics retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/TestStatsSummary
+      '403':
+        description: Access denied - teacher role required
+      '404':
+        description: Test not found
+tests_testId_available-groups:
+  get:
+    tags:
+      - Tests
+    summary: Get available groups for test
+    description: Get groups that can be assigned to test (teacher's groups not yet assigned)
+    operationId: getAvailableGroupsForTest
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '200':
+        description: Available groups retrieved successfully
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../components/_schemas.yaml#/StudentGroup
+      '404':
+        description: Test not found
+tests_testId_groups:
+  get:
+    tags:
+      - Tests
+    summary: Get test groups
+    description: Get groups assigned to test
+    operationId: getTestGroups
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '200':
+        description: Groups retrieved successfully
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../components/_schemas.yaml#/TestGroupResponse
+      '404':
+        description: Test not found
+  post:
+    tags:
+      - Tests
+    summary: Assign group to test
+    description: Assign a student group to test (teacher only)
+    operationId: assignGroupToTest
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/_schemas.yaml#/AssignGroupRequest
+    responses:
+      '200':
+        description: Group assigned successfully
+      '403':
+        description: Access denied
+      '404':
+        description: Test or group not found
+      '409':
+        description: Group already assigned to test
+tests_testId_groups_groupId:
+  delete:
+    tags:
+      - Tests
+    summary: Remove group from test
+    description: Remove a student group from test (teacher only)
+    operationId: removeGroupFromTest
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '204':
+        description: Group removed successfully
+      '403':
+        description: Access denied
+      '404':
+        description: Test or group not found
+tests_testId_results_export:
+  get:
+    tags:
+      - Tests
+    summary: Export test results
+    description: Export test results to CSV format (teacher only)
+    operationId: exportTestResults
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: format
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+            - csv
+          default: csv
+    responses:
+      '200':
+        description: Export generated successfully
+        content:
+          text/csv:
+            schema:
+              type: string
+              format: binary
+      '403':
+        description: Access denied - teacher role required
+      '404':
+        description: Test not found
+tests_testId_start:
+  post:
+    tags:
+      - Tests
+    summary: Start test attempt
+    description: Start new test attempt for student
+    operationId: startTestAttempt
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '201':
+        description: Test attempt started successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/TestAttempt
+      '409':
+        description: Test attempt already exists or test not available

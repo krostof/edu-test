@@ -1,12 +1,12 @@
 package com.edutest.webserver.integration;
 
-import com.edutest.persistance.entity.assigment.singlechoice.SingleChoiceAssignmentEntityEntity;
-import com.edutest.persistance.entity.assigment.common.ChoiceOptionEntity;
-import com.edutest.persistance.entity.group.StudentGroupEntity;
-import com.edutest.persistance.entity.test.TestEntity;
-import com.edutest.persistance.repository.TestRepository;
-import com.edutest.persistance.repository.StudentGroupJpaRepository;
-import com.edutest.persistance.repository.AssignmentJpaRepository;
+import com.edutest.persistence.entity.assignment.singlechoice.SingleChoiceAssignmentEntity;
+import com.edutest.persistence.entity.assignment.common.ChoiceOptionEntity;
+import com.edutest.persistence.entity.group.StudentGroupEntity;
+import com.edutest.persistence.entity.test.TestEntity;
+import com.edutest.persistence.repository.TestRepository;
+import com.edutest.persistence.repository.StudentGroupJpaRepository;
+import com.edutest.persistence.repository.AssignmentJpaRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,7 +34,7 @@ class TestNavigationRestrictionsIntegrationTest extends BaseIntegrationTest {
     private AssignmentJpaRepository assignmentRepository;
 
     private TestEntity testEntity;
-    private List<SingleChoiceAssignmentEntityEntity> assignments;
+    private List<SingleChoiceAssignmentEntity> assignments;
     private String studentToken;
 
     @BeforeEach
@@ -71,11 +71,11 @@ class TestNavigationRestrictionsIntegrationTest extends BaseIntegrationTest {
         // Create assignments with options
         assignments = new ArrayList<>();
         for (int i = 1; i <= 3; i++) {
-            SingleChoiceAssignmentEntityEntity assignment = new SingleChoiceAssignmentEntityEntity();
+            SingleChoiceAssignmentEntity assignment = new SingleChoiceAssignmentEntity();
             assignment.setTitle("Question " + i);
             assignment.setDescription("Description for question " + i);
             assignment.setOrderNumber(i);
-            assignment.setPoints(10);
+            assignment.setPoints(10f);
             assignment.setTestEntity(testEntity);
             assignment.setOptions(new ArrayList<>());
 

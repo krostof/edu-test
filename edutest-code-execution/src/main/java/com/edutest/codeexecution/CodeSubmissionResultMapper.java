@@ -1,9 +1,9 @@
 package com.edutest.codeexecution;
 
-import com.edutest.persistance.entity.assigment.coding.CodingAssignmentEntity;
-import com.edutest.persistance.entity.assigment.coding.TestCaseEntity;
-import com.edutest.persistance.entity.code.CodeSubmissionEntity;
-import com.edutest.persistance.entity.test.TestCaseResultEntity;
+import com.edutest.persistence.entity.assignment.coding.CodingAssignmentEntity;
+import com.edutest.persistence.entity.assignment.coding.TestCaseEntity;
+import com.edutest.persistence.entity.code.CodeSubmissionEntity;
+import com.edutest.persistence.entity.test.TestCaseResultEntity;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;

@@ -1,10 +1,10 @@
 package com.edutest.service.codeexecution;
 
 import com.edutest.dto.AnswerDto;
-import com.edutest.persistance.entity.assigment.coding.CodingAssignmentEntity;
-import com.edutest.persistance.entity.assigment.coding.TestCaseEntity;
-import com.edutest.persistance.entity.code.CodeSubmissionEntity;
-import com.edutest.persistance.repository.CodeSubmissionJpaRepository;
+import com.edutest.persistence.entity.assignment.coding.CodingAssignmentEntity;
+import com.edutest.persistence.entity.assignment.coding.TestCaseEntity;
+import com.edutest.persistence.entity.code.CodeSubmissionEntity;
+import com.edutest.persistence.repository.CodeSubmissionJpaRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

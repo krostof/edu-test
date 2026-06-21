@@ -1,8 +1,8 @@
 package com.edutest.service.codeexecution;
 
 import com.edutest.dto.AnswerDto;
-import com.edutest.persistance.entity.code.CodeSubmissionEntity;
-import com.edutest.persistance.repository.CodeSubmissionJpaRepository;
+import com.edutest.persistence.entity.code.CodeSubmissionEntity;
+import com.edutest.persistence.repository.CodeSubmissionJpaRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;

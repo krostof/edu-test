@@ -2,7 +2,7 @@ package com.edutest.domain.test;
 
 
 import com.edutest.domain.user.User;
-import com.edutest.persistance.entity.common.BaseEntity;
+import com.edutest.persistence.entity.common.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -71,43 +71,7 @@ public class TestAttempt extends BaseEntity {
         return getRemainingTimeInMinutes() <= 0;
     }
 
-    public void finish() {
-        this.finishedAt = LocalDateTime.now();
-        this.isCompleted = true;
-    }
-
-    public void finish(Float score) {
-        finish();
-        this.score = score;
-    }
-
     public boolean canBeResumed() {
         return isInProgress() && !isTimeExpired();
-    }
-
-    public String getStatus() {
-        if (isCompleted) {
-            return "COMPLETED";
-        } else if (isTimeExpired()) {
-            return "TIME_EXPIRED";
-        } else if (isInProgress()) {
-            return "IN_PROGRESS";
-        } else {
-            return "NOT_STARTED";
-        }
-    }
-
-    @Data
-    @AllArgsConstructor
-    public static class AttemptResult {
-        private boolean success;
-        private String message;
-        private TestAttempt attempt;
-
-        public AttemptResult(boolean success, String message) {
-            this.success = success;
-            this.message = message;
-            this.attempt = null;
-        }
     }
 }

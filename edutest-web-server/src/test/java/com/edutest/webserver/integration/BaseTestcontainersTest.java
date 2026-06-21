@@ -1,8 +1,8 @@
 package com.edutest.webserver.integration;
 
-import com.edutest.persistance.entity.user.UserEntity;
-import com.edutest.persistance.entity.user.UserEntityRole;
-import com.edutest.persistance.repository.UserRepository;
+import com.edutest.persistence.entity.user.UserEntity;
+import com.edutest.persistence.entity.user.UserEntityRole;
+import com.edutest.persistence.repository.UserRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;

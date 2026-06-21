@@ -1,0 +1,230 @@
+tests_testId_assignments:
+  get:
+    tags:
+      - Assignments
+    summary: Get assignments for test
+    description: Get all assignments for a specific test
+    operationId: getAssignments
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '200':
+        description: Assignments retrieved successfully
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../components/_schemas.yaml#/AssignmentResponse
+      '404':
+        description: Test not found
+  post:
+    tags:
+      - Assignments
+    summary: Create assignment
+    description: Create new assignment in test (teacher only)
+    operationId: createAssignment
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/_schemas.yaml#/CreateAssignmentRequest
+    responses:
+      '201':
+        description: Assignment created successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/AssignmentResponse
+      '400':
+        description: Invalid input data
+      '403':
+        description: Access denied
+      '404':
+        description: Test not found
+tests_testId_assignments_assignmentId:
+  get:
+    tags:
+      - Assignments
+    summary: Get assignment by ID
+    description: Get assignment details
+    operationId: getAssignment
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: assignmentId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '200':
+        description: Assignment retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/AssignmentResponse
+      '404':
+        description: Assignment not found
+  put:
+    tags:
+      - Assignments
+    summary: Update assignment
+    description: Update assignment information (teacher only)
+    operationId: updateAssignment
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: assignmentId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/_schemas.yaml#/UpdateAssignmentRequest
+    responses:
+      '200':
+        description: Assignment updated successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/AssignmentResponse
+      '403':
+        description: Access denied
+      '404':
+        description: Assignment not found
+  delete:
+    tags:
+      - Assignments
+    summary: Delete assignment
+    description: Delete assignment from test (teacher only)
+    operationId: deleteAssignment
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: assignmentId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '204':
+        description: Assignment deleted successfully
+      '403':
+        description: Access denied
+      '404':
+        description: Assignment not found
+tests_testId_assignments_assignmentId_duplicate:
+  post:
+    tags:
+      - Assignments
+    summary: Duplicate assignment
+    description: Create a copy of an existing assignment (teacher only)
+    operationId: duplicateAssignment
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: assignmentId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '201':
+        description: Assignment duplicated successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/AssignmentResponse
+      '403':
+        description: Access denied
+      '404':
+        description: Assignment not found
+tests_testId_assignments_assignmentId_move:
+  patch:
+    tags:
+      - Assignments
+    summary: Move assignment
+    description: Change assignment order within test (teacher only)
+    operationId: moveAssignment
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: testId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: assignmentId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/_schemas.yaml#/MoveAssignmentRequest
+    responses:
+      '200':
+        description: Assignment moved successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/AssignmentResponse
+      '403':
+        description: Access denied
+      '404':
+        description: Assignment not found

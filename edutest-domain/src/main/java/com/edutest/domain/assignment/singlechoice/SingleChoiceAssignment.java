@@ -2,12 +2,10 @@ package com.edutest.domain.assignment.singlechoice;
 
 import com.edutest.domain.assignment.Assignment;
 import com.edutest.domain.assignment.AssignmentType;
-import com.edutest.domain.assignment.ValidationResult;
 import com.edutest.domain.assignment.common.ChoiceOption;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
@@ -30,74 +28,7 @@ public class SingleChoiceAssignment extends Assignment {
     }
 
     @Override
-    public ValidationResult validateAnswer(String answer) {
-        if (answer == null || answer.trim().isEmpty()) {
-            return ValidationResult.invalid("Answer cannot be empty");
-        }
-
-        try {
-            Long optionId = Long.parseLong(answer.trim());
-            boolean validOption = options.stream()
-                    .anyMatch(option -> option.getId().equals(optionId));
-
-            return validOption ? ValidationResult.valid() :
-                    ValidationResult.invalid("Invalid option selected");
-        } catch (NumberFormatException e) {
-            return ValidationResult.invalid("Answer must be a valid option ID");
-        }
-    }
-
-    @Override
-    public Float calculateScore(String answer) {
-        ValidationResult validation = validateAnswer(answer);
-        if (validation.hasError()) {
-            return 0.0f;
-        }
-
-        try {
-            Long selectedOptionId = Long.parseLong(answer.trim());
-            ChoiceOption selectedOption = findOptionById(selectedOptionId);
-
-            if (selectedOption != null && selectedOption.isCorrect()) {
-                return getPoints().floatValue();
-            }
-        } catch (NumberFormatException e) {
-            // Invalid format
-        }
-
-        return 0.0f;
-    }
-
-    @Override
     public boolean supportsAttachments() {
         return true;
-    }
-
-    public ChoiceOption getCorrectOption() {
-        return options.stream()
-                .filter(ChoiceOption::isCorrect)
-                .findFirst()
-                .orElse(null);
-    }
-
-    public List<ChoiceOption> getCorrectOptions() {
-        return options.stream()
-                .filter(ChoiceOption::isCorrect)
-                .toList();
-    }
-
-    public boolean hasCorrectAnswer() {
-        return options.stream().anyMatch(ChoiceOption::isCorrect);
-    }
-
-    public int getOptionsCount() {
-        return options.size();
-    }
-
-    public ChoiceOption findOptionById(Long optionId) {
-        return options.stream()
-                .filter(option -> option.getId().equals(optionId))
-                .findFirst()
-                .orElse(null);
     }
 }

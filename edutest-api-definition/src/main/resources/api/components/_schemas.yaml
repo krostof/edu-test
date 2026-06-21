@@ -1,0 +1,1463 @@
+LoginRequest:
+  type: object
+  required:
+    - username
+    - password
+  properties:
+    username:
+      type: string
+      minLength: 3
+      maxLength: 50
+    password:
+      type: string
+      minLength: 6
+      maxLength: 100
+LoginResponse:
+  type: object
+  properties:
+    accessToken:
+      type: string
+    refreshToken:
+      type: string
+    tokenType:
+      type: string
+      example: Bearer
+    expiresIn:
+      type: integer
+      format: int64
+    user:
+      $ref: '#/UserProfile'
+RefreshTokenRequest:
+  type: object
+  required:
+    - refreshToken
+  properties:
+    refreshToken:
+      type: string
+RegisterRequest:
+  type: object
+  required:
+    - username
+    - email
+    - password
+    - firstName
+    - lastName
+  properties:
+    username:
+      type: string
+      minLength: 3
+      maxLength: 50
+    email:
+      type: string
+      format: email
+      minLength: 1
+      maxLength: 100
+    password:
+      type: string
+      minLength: 6
+      maxLength: 100
+    firstName:
+      type: string
+      minLength: 1
+      maxLength: 50
+    lastName:
+      type: string
+      minLength: 1
+      maxLength: 50
+    role:
+      $ref: '#/UserRole'
+    studentNumber:
+      type: string
+      maxLength: 20
+RegisterResponse:
+  type: object
+  properties:
+    message:
+      type: string
+    user:
+      $ref: '#/UserProfile'
+ForgotPasswordRequest:
+  type: object
+  required:
+    - email
+  properties:
+    email:
+      type: string
+      format: email
+      minLength: 1
+      maxLength: 100
+ResetPasswordRequest:
+  type: object
+  required:
+    - token
+    - newPassword
+  properties:
+    token:
+      type: string
+      minLength: 32
+      maxLength: 80
+    newPassword:
+      type: string
+      minLength: 6
+      maxLength: 100
+TokenValidationResponse:
+  type: object
+  properties:
+    valid:
+      type: boolean
+MessageResponse:
+  type: object
+  properties:
+    message:
+      type: string
+LogoutRequest:
+  type: object
+  properties:
+    refreshToken:
+      type: string
+UserProfile:
+  type: object
+  properties:
+    id:
+      type: integer
+      format: int64
+    username:
+      type: string
+    email:
+      type: string
+      format: email
+    firstName:
+      type: string
+    lastName:
+      type: string
+    role:
+      $ref: '#/UserRole'
+      description: Primary role (deprecated, use roles instead)
+    roles:
+      type: array
+      items:
+        $ref: '#/UserRole'
+      description: List of all user roles (supports multiple roles)
+    isActive:
+      type: boolean
+    groupId:
+      type: integer
+      format: int64
+      description: ID of the student's group (only for students)
+    groupName:
+      type: string
+      description: Name of the student's group (only for students)
+    createdAt:
+      type: string
+      format: date-time
+UpdateProfileRequest:
+  type: object
+  properties:
+    firstName:
+      type: string
+      minLength: 2
+      maxLength: 50
+    lastName:
+      type: string
+      minLength: 2
+      maxLength: 50
+    email:
+      type: string
+      format: email
+      maxLength: 100
+UpdateUserRequest:
+  type: object
+  properties:
+    username:
+      type: string
+      minLength: 3
+      maxLength: 50
+    email:
+      type: string
+      format: email
+      maxLength: 100
+    firstName:
+      type: string
+      minLength: 2
+      maxLength: 50
+    lastName:
+      type: string
+      minLength: 2
+      maxLength: 50
+    isActive:
+      type: boolean
+    role:
+      $ref: '#/UserRole'
+CreateStudentRequest:
+  type: object
+  required:
+    - email
+    - firstName
+    - lastName
+    - studentNumber
+    - password
+  properties:
+    email:
+      type: string
+      format: email
+      maxLength: 100
+    firstName:
+      type: string
+      minLength: 2
+      maxLength: 50
+    lastName:
+      type: string
+      minLength: 2
+      maxLength: 50
+    studentNumber:
+      type: string
+      minLength: 1
+      maxLength: 20
+    password:
+      type: string
+      minLength: 6
+      maxLength: 100
+    groupId:
+      type: integer
+      format: int64
+      description: Optional - assign to group immediately
+CreateTeacherRequest:
+  type: object
+  required:
+    - username
+    - email
+    - firstName
+    - lastName
+    - employeeId
+    - password
+  properties:
+    username:
+      type: string
+      minLength: 3
+      maxLength: 50
+    email:
+      type: string
+      format: email
+      maxLength: 100
+    firstName:
+      type: string
+      minLength: 2
+      maxLength: 50
+    lastName:
+      type: string
+      minLength: 2
+      maxLength: 50
+    employeeId:
+      type: string
+      minLength: 1
+      maxLength: 20
+    password:
+      type: string
+      minLength: 6
+      maxLength: 100
+UserPageResponse:
+  type: object
+  properties:
+    content:
+      type: array
+      items:
+        $ref: '#/UserProfile'
+    totalElements:
+      type: integer
+      format: int64
+    totalPages:
+      type: integer
+    size:
+      type: integer
+    number:
+      type: integer
+    numberOfElements:
+      type: integer
+    first:
+      type: boolean
+    last:
+      type: boolean
+UserRole:
+  type: string
+  enum:
+    - STUDENT
+    - TEACHER
+    - ADMIN
+BatchUserIdsRequest:
+  type: object
+  required:
+    - userIds
+  properties:
+    userIds:
+      type: array
+      items:
+        type: integer
+        format: int64
+      minItems: 1
+      maxItems: 100
+BatchOperationResponse:
+  type: object
+  properties:
+    successCount:
+      type: integer
+      description: Number of successfully processed users
+    failedCount:
+      type: integer
+      description: Number of failed operations
+    errors:
+      type: array
+      items:
+        type: string
+      description: List of error messages for failed operations
+StudentGroup:
+  type: object
+  properties:
+    id:
+      type: integer
+      format: int64
+    name:
+      type: string
+    description:
+      type: string
+    createdAt:
+      type: string
+      format: date-time
+    teachers:
+      type: array
+      items:
+        $ref: '#/UserProfile'
+StudentGroupDetails:
+  allOf:
+    - $ref: '#/StudentGroup'
+    - type: object
+      properties:
+        students:
+          type: array
+          items:
+            $ref: '#/UserProfile'
+CreateGroupRequest:
+  type: object
+  required:
+    - name
+  properties:
+    name:
+      type: string
+      minLength: 3
+      maxLength: 100
+    description:
+      type: string
+      maxLength: 500
+    teacherIds:
+      type: array
+      items:
+        type: integer
+        format: int64
+      description: IDs of teachers to assign to this group (optional)
+UpdateGroupRequest:
+  type: object
+  properties:
+    name:
+      type: string
+      minLength: 3
+      maxLength: 100
+    description:
+      type: string
+      maxLength: 500
+AddStudentRequest:
+  type: object
+  required:
+    - studentId
+  properties:
+    studentId:
+      type: integer
+      format: int64
+AddStudentsRequest:
+  type: object
+  required:
+    - studentIds
+  properties:
+    studentIds:
+      type: array
+      items:
+        type: integer
+        format: int64
+      minItems: 1
+      description: IDs of students to add to the group
+AddTeacherRequest:
+  type: object
+  required:
+    - teacherId
+  properties:
+    teacherId:
+      type: integer
+      format: int64
+Test:
+  type: object
+  properties:
+    id:
+      type: integer
+      format: int64
+    title:
+      type: string
+    description:
+      type: string
+    startDate:
+      type: string
+      format: date-time
+    endDate:
+      type: string
+      format: date-time
+    timeLimit:
+      type: integer
+      description: Time limit in minutes
+    allowNavigation:
+      type: boolean
+    randomizeOrder:
+      type: boolean
+    createdBy:
+      $ref: '#/UserProfile'
+TestDetails:
+  allOf:
+    - $ref: '#/Test'
+    - type: object
+      properties:
+        assignments:
+          type: array
+          items:
+            $ref: '#/Assignment'
+CreateTestRequest:
+  type: object
+  required:
+    - title
+    - startDate
+    - endDate
+  properties:
+    title:
+      type: string
+      minLength: 3
+      maxLength: 200
+    description:
+      type: string
+      maxLength: 1000
+    startDate:
+      type: string
+      format: date-time
+    endDate:
+      type: string
+      format: date-time
+    timeLimit:
+      type: integer
+      minimum: 1
+      maximum: 480
+    allowNavigation:
+      type: boolean
+      default: true
+    randomizeOrder:
+      type: boolean
+      default: false
+UpdateTestRequest:
+  type: object
+  properties:
+    title:
+      type: string
+      minLength: 3
+      maxLength: 200
+    description:
+      type: string
+      maxLength: 1000
+    startDate:
+      type: string
+      format: date-time
+    endDate:
+      type: string
+      format: date-time
+    timeLimit:
+      type: integer
+      minimum: 1
+      maximum: 480
+    allowNavigation:
+      type: boolean
+    randomizeOrder:
+      type: boolean
+TestGroupResponse:
+  type: object
+  properties:
+    id:
+      type: integer
+      format: int64
+    name:
+      type: string
+    description:
+      type: string
+    studentCount:
+      type: integer
+AssignGroupRequest:
+  type: object
+  required:
+    - groupId
+  properties:
+    groupId:
+      type: integer
+      format: int64
+Assignment:
+  type: object
+  discriminator:
+    propertyName: type
+  required:
+    - type
+    - title
+  properties:
+    id:
+      type: integer
+      format: int64
+    type:
+      type: string
+    title:
+      type: string
+    description:
+      type: string
+    orderNumber:
+      type: integer
+    points:
+      type: number
+      format: float
+CodingAssignment:
+  allOf:
+    - $ref: '#/Assignment'
+    - type: object
+      properties:
+        timeLimit:
+          type: integer
+          description: Time limit in milliseconds
+        memoryLimit:
+          type: integer
+          description: Memory limit in MB
+        allowedLanguages:
+          type: array
+          items:
+            type: string
+CreateAssignmentRequest:
+  type: object
+  required:
+    - type
+    - title
+    - points
+  properties:
+    type:
+      type: string
+      enum:
+        - SINGLE_CHOICE
+        - MULTIPLE_CHOICE
+        - OPEN_QUESTION
+        - CODING
+    title:
+      type: string
+      minLength: 1
+      maxLength: 500
+    description:
+      type: string
+      maxLength: 2000
+    points:
+      type: number
+      format: float
+      minimum: 0.1
+    options:
+      type: array
+      items:
+        $ref: '#/ChoiceOptionRequest'
+    randomizeOptions:
+      type: boolean
+      default: false
+    partialScoring:
+      type: boolean
+      default: false
+    penaltyForWrong:
+      type: boolean
+      default: false
+    minLength:
+      type: integer
+      minimum: 0
+    maxLength:
+      type: integer
+      minimum: 1
+    sampleAnswer:
+      type: string
+    gradingRubric:
+      type: string
+    allowHtml:
+      type: boolean
+      default: false
+    timeLimitMs:
+      type: integer
+      minimum: 100
+      description: Time limit in milliseconds
+    memoryLimitMb:
+      type: integer
+      minimum: 1
+      description: Memory limit in MB
+    allowedLanguages:
+      type: string
+      description: Comma-separated list of allowed languages
+    starterCode:
+      type: string
+    solutionTemplate:
+      type: string
+    testCases:
+      type: array
+      items:
+        $ref: '#/TestCaseRequest'
+UpdateAssignmentRequest:
+  type: object
+  properties:
+    title:
+      type: string
+      minLength: 1
+      maxLength: 500
+    description:
+      type: string
+      maxLength: 2000
+    points:
+      type: number
+      format: float
+      minimum: 0.1
+    options:
+      type: array
+      items:
+        $ref: '#/ChoiceOptionRequest'
+    randomizeOptions:
+      type: boolean
+    partialScoring:
+      type: boolean
+    penaltyForWrong:
+      type: boolean
+    minLength:
+      type: integer
+      minimum: 0
+    maxLength:
+      type: integer
+      minimum: 1
+    sampleAnswer:
+      type: string
+    timeLimitMs:
+      type: integer
+    memoryLimitMb:
+      type: integer
+    allowedLanguages:
+      type: string
+      description: Comma-separated list of allowed languages
+    starterCode:
+      type: string
+    solutionTemplate:
+      type: string
+    testCases:
+      type: array
+      items:
+        $ref: '#/TestCaseRequest'
+    isAttachmentAllowed:
+      type: boolean
+MoveAssignmentRequest:
+  type: object
+  required:
+    - newOrderNumber
+  properties:
+    newOrderNumber:
+      type: integer
+      minimum: 1
+AssignmentResponse:
+  type: object
+  properties:
+    id:
+      type: integer
+      format: int64
+    type:
+      type: string
+    title:
+      type: string
+    description:
+      type: string
+    orderNumber:
+      type: integer
+    points:
+      type: number
+      format: float
+    isAttachmentAllowed:
+      type: boolean
+    options:
+      type: array
+      items:
+        $ref: '#/ChoiceOptionResponse'
+    randomizeOptions:
+      type: boolean
+    partialScoring:
+      type: boolean
+    penaltyForWrong:
+      type: boolean
+    minLength:
+      type: integer
+    maxLength:
+      type: integer
+    sampleAnswer:
+      type: string
+    gradingRubric:
+      type: string
+    allowHtml:
+      type: boolean
+    timeLimitMs:
+      type: integer
+    memoryLimitMb:
+      type: integer
+    allowedLanguages:
+      type: string
+    starterCode:
+      type: string
+    solutionTemplate:
+      type: string
+    testCases:
+      type: array
+      items:
+        $ref: '#/TestCaseResponse'
+ChoiceOptionRequest:
+  type: object
+  required:
+    - optionText
+    - correct
+  properties:
+    optionText:
+      type: string
+      minLength: 1
+    correct:
+      type: boolean
+    orderNumber:
+      type: integer
+    explanation:
+      type: string
+ChoiceOptionResponse:
+  type: object
+  properties:
+    id:
+      type: integer
+      format: int64
+    optionText:
+      type: string
+    correct:
+      type: boolean
+    orderNumber:
+      type: integer
+    explanation:
+      type: string
+TestCaseRequest:
+  type: object
+  required:
+    - inputData
+    - expectedOutput
+  properties:
+    inputData:
+      type: string
+    expectedOutput:
+      type: string
+    isPublic:
+      type: boolean
+      default: false
+    description:
+      type: string
+    weight:
+      type: integer
+      default: 1
+TestCaseResponse:
+  type: object
+  properties:
+    id:
+      type: integer
+      format: int64
+    inputData:
+      type: string
+    expectedOutput:
+      type: string
+    isPublic:
+      type: boolean
+    description:
+      type: string
+    weight:
+      type: integer
+TestAttempt:
+  type: object
+  properties:
+    id:
+      type: integer
+      format: int64
+    testId:
+      type: integer
+      format: int64
+    studentId:
+      type: integer
+      format: int64
+    startedAt:
+      type: string
+      format: date-time
+    finishedAt:
+      type: string
+      format: date-time
+    score:
+      type: number
+      format: float
+    isCompleted:
+      type: boolean
+TestAttemptState:
+  type: object
+  description: Current state of a test attempt for resuming or tracking progress
+  properties:
+    attemptId:
+      type: integer
+      format: int64
+    testId:
+      type: integer
+      format: int64
+    testTitle:
+      type: string
+    currentQuestionIndex:
+      type: integer
+      description: Index of the current question (0-based)
+    totalQuestions:
+      type: integer
+      description: Total number of questions in the test
+    remainingTimeSeconds:
+      type: integer
+      format: int64
+      description: Remaining time in seconds, null if no time limit
+    startedAt:
+      type: string
+      format: date-time
+    isCompleted:
+      type: boolean
+    allowNavigation:
+      type: boolean
+      description: Whether student can navigate between questions
+    assignmentOrder:
+      type: array
+      items:
+        type: integer
+        format: int64
+      description: Ordered list of assignment IDs (randomized if applicable)
+    answeredAssignmentIds:
+      type: array
+      items:
+        type: integer
+        format: int64
+      description: List of assignment IDs that have been answered
+QuestionView:
+  type: object
+  description: Question data for display during test taking
+  properties:
+    assignmentId:
+      type: integer
+      format: int64
+    questionIndex:
+      type: integer
+      description: Index of this question in the test (0-based)
+    totalQuestions:
+      type: integer
+    title:
+      type: string
+    description:
+      type: string
+    assignmentType:
+      type: string
+      enum:
+        - SINGLE_CHOICE
+        - MULTIPLE_CHOICE
+        - OPEN_QUESTION
+        - CODING
+    points:
+      type: number
+      format: float
+    options:
+      type: array
+      items:
+        $ref: '#/QuestionOption'
+      description: Options for choice questions (in randomized order if applicable)
+    previousAnswer:
+      $ref: '#/PreviousAnswer'
+    programmingLanguage:
+      type: string
+      description: Required programming language for coding assignments
+    starterCode:
+      type: string
+      description: Starter code template for coding assignments
+QuestionOption:
+  type: object
+  properties:
+    id:
+      type: integer
+      format: int64
+    text:
+      type: string
+    orderNumber:
+      type: integer
+      description: Display order (may differ from original if randomized)
+PreviousAnswer:
+  type: object
+  description: Previously submitted answer for this question
+  properties:
+    selectedOptionId:
+      type: integer
+      format: int64
+      description: For SINGLE_CHOICE
+    selectedOptionIds:
+      type: array
+      items:
+        type: integer
+        format: int64
+      description: For MULTIPLE_CHOICE
+    answerText:
+      type: string
+      description: For OPEN_QUESTION
+    sourceCode:
+      type: string
+      description: For CODING
+    programmingLanguage:
+      type: string
+      description: For CODING
+    answeredAt:
+      type: string
+      format: date-time
+UpdateNavigationRequest:
+  type: object
+  required:
+    - questionIndex
+  properties:
+    questionIndex:
+      type: integer
+      minimum: 0
+      description: The question index to navigate to
+SubmitAnswerRequest:
+  type: object
+  description: Polymorphic request for submitting answers. Include fields based on assignment type.
+  properties:
+    selectedOptionId:
+      type: integer
+      format: int64
+      description: ID of the selected option (for SINGLE_CHOICE assignments)
+    selectedOptionIds:
+      type: array
+      items:
+        type: integer
+        format: int64
+      description: IDs of selected options (for MULTIPLE_CHOICE assignments)
+    answerText:
+      type: string
+      maxLength: 10000
+      description: Text answer (for OPEN_QUESTION assignments)
+    sourceCode:
+      type: string
+      maxLength: 10000
+      description: Source code (for CODING assignments)
+    programmingLanguage:
+      type: string
+      maxLength: 50
+      description: Programming language (for CODING assignments)
+AnswerResponse:
+  type: object
+  properties:
+    id:
+      type: integer
+      format: int64
+    assignmentId:
+      type: integer
+      format: int64
+    assignmentType:
+      type: string
+      enum:
+        - SINGLE_CHOICE
+        - MULTIPLE_CHOICE
+        - OPEN_QUESTION
+        - CODING
+    answeredAt:
+      type: string
+      format: date-time
+    selectedOptionId:
+      type: integer
+      format: int64
+    selectedOptionIds:
+      type: array
+      items:
+        type: integer
+        format: int64
+    answerText:
+      type: string
+    wordCount:
+      type: integer
+    characterCount:
+      type: integer
+    sourceCode:
+      type: string
+    programmingLanguage:
+      type: string
+    compilationStatus:
+      type: string
+      enum:
+        - NOT_COMPILED
+        - SUCCESS
+        - ERROR
+        - TIMEOUT
+    compilationError:
+      type: string
+    executionStatus:
+      type: string
+      enum:
+        - NOT_EXECUTED
+        - SUCCESS
+        - RUNTIME_ERROR
+        - TIME_LIMIT_EXCEEDED
+        - MEMORY_LIMIT_EXCEEDED
+        - SYSTEM_ERROR
+    score:
+      type: number
+      format: float
+    isGraded:
+      type: boolean
+    teacherFeedback:
+      type: string
+TestSubmissionResult:
+  type: object
+  properties:
+    attemptId:
+      type: integer
+      format: int64
+    testId:
+      type: integer
+      format: int64
+    submittedAt:
+      type: string
+      format: date-time
+    totalScore:
+      type: number
+      format: float
+    maxPossibleScore:
+      type: number
+      format: float
+    scorePercentage:
+      type: number
+      format: float
+    gradedCount:
+      type: integer
+      description: Number of automatically graded assignments
+    pendingGradingCount:
+      type: integer
+      description: Number of assignments awaiting manual grading
+SubmitStatus:
+  type: object
+  description: Polled status of an async test-attempt submit job
+  properties:
+    status:
+      type: string
+      enum:
+        - PENDING
+        - DONE
+        - FAILED
+        - NONE
+      description: NONE = no submit job has been started for this attempt (or job has expired)
+    startedAt:
+      type: string
+      format: date-time
+    completedAt:
+      type: string
+      format: date-time
+    result:
+      $ref: '#/TestSubmissionResult'
+    error:
+      type: string
+      description: Populated when status = FAILED
+TestResultResponse:
+  type: object
+  properties:
+    attemptId:
+      type: integer
+      format: int64
+    testId:
+      type: integer
+      format: int64
+    testTitle:
+      type: string
+    studentId:
+      type: integer
+      format: int64
+    startedAt:
+      type: string
+      format: date-time
+    finishedAt:
+      type: string
+      format: date-time
+    totalScore:
+      type: number
+      format: float
+    maxPossibleScore:
+      type: number
+      format: float
+    scorePercentage:
+      type: number
+      format: float
+    isFullyGraded:
+      type: boolean
+      description: Whether all assignments have been graded
+    assignmentResults:
+      type: array
+      items:
+        $ref: '#/AssignmentResultResponse'
+AssignmentResultResponse:
+  type: object
+  properties:
+    assignmentId:
+      type: integer
+      format: int64
+    assignmentTitle:
+      type: string
+    assignmentType:
+      type: string
+      enum:
+        - SINGLE_CHOICE
+        - MULTIPLE_CHOICE
+        - OPEN_QUESTION
+        - CODING
+    orderNumber:
+      type: integer
+    maxPoints:
+      type: number
+      format: float
+    earnedScore:
+      type: number
+      format: float
+    isCorrect:
+      type: boolean
+      description: For choice questions, whether the answer was correct
+    isGraded:
+      type: boolean
+    teacherFeedback:
+      type: string
+    answer:
+      $ref: '#/AnswerResponse'
+AttemptPageResponse:
+  type: object
+  properties:
+    content:
+      type: array
+      items:
+        $ref: '#/AttemptListItem'
+    totalElements:
+      type: integer
+      format: int64
+    totalPages:
+      type: integer
+    size:
+      type: integer
+    number:
+      type: integer
+    numberOfElements:
+      type: integer
+    first:
+      type: boolean
+    last:
+      type: boolean
+AttemptListItem:
+  type: object
+  properties:
+    attemptId:
+      type: integer
+      format: int64
+    studentId:
+      type: integer
+      format: int64
+    studentName:
+      type: string
+    studentEmail:
+      type: string
+    groupId:
+      type: integer
+      format: int64
+    groupName:
+      type: string
+    startedAt:
+      type: string
+      format: date-time
+    finishedAt:
+      type: string
+      format: date-time
+    score:
+      type: number
+      format: float
+    maxPossibleScore:
+      type: number
+      format: float
+    scorePercentage:
+      type: number
+      format: float
+    status:
+      type: string
+      enum:
+        - IN_PROGRESS
+        - SUBMITTED
+        - GRADED
+    pendingGradingCount:
+      type: integer
+      description: Number of answers awaiting manual grading
+TestStatsSummary:
+  type: object
+  properties:
+    testId:
+      type: integer
+      format: int64
+    testTitle:
+      type: string
+    totalAttempts:
+      type: integer
+    completedAttempts:
+      type: integer
+    inProgressAttempts:
+      type: integer
+    gradedAttempts:
+      type: integer
+    averageScore:
+      type: number
+      format: float
+    medianScore:
+      type: number
+      format: float
+    minScore:
+      type: number
+      format: float
+    maxScore:
+      type: number
+      format: float
+    averageScorePercentage:
+      type: number
+      format: float
+    scoreDistribution:
+      type: array
+      items:
+        $ref: '#/ScoreDistributionItem'
+      description: Distribution of scores in ranges (0-10%, 10-20%, etc.)
+ScoreDistributionItem:
+  type: object
+  properties:
+    rangeLabel:
+      type: string
+      description: e.g., "0-10%", "10-20%"
+    count:
+      type: integer
+    percentage:
+      type: number
+      format: float
+AnswerReviewResponse:
+  type: object
+  properties:
+    answerId:
+      type: integer
+      format: int64
+    attemptId:
+      type: integer
+      format: int64
+    assignmentId:
+      type: integer
+      format: int64
+    assignmentTitle:
+      type: string
+    assignmentType:
+      type: string
+      enum:
+        - SINGLE_CHOICE
+        - MULTIPLE_CHOICE
+        - OPEN_QUESTION
+        - CODING
+    assignmentDescription:
+      type: string
+    maxPoints:
+      type: number
+      format: float
+    studentId:
+      type: integer
+      format: int64
+    studentName:
+      type: string
+    answeredAt:
+      type: string
+      format: date-time
+    answerText:
+      type: string
+      description: For OPEN_QUESTION
+    selectedOptionId:
+      type: integer
+      format: int64
+      description: For SINGLE_CHOICE
+    selectedOptionIds:
+      type: array
+      items:
+        type: integer
+        format: int64
+      description: For MULTIPLE_CHOICE
+    sourceCode:
+      type: string
+      description: For CODING
+    programmingLanguage:
+      type: string
+      description: For CODING
+    correctOptionIds:
+      type: array
+      items:
+        type: integer
+        format: int64
+    options:
+      type: array
+      items:
+        $ref: '#/ChoiceOptionResponse'
+      description: All options for choice questions
+    sampleAnswer:
+      type: string
+    gradingRubric:
+      type: string
+    score:
+      type: number
+      format: float
+    isGraded:
+      type: boolean
+    teacherFeedback:
+      type: string
+GradeAnswerRequest:
+  type: object
+  required:
+    - score
+  properties:
+    score:
+      type: number
+      format: float
+      minimum: 0
+      description: Score must be between 0 and assignment max points
+    feedback:
+      type: string
+      maxLength: 2000
+      description: Optional feedback for the student
+StudentTestResponse:
+  type: object
+  properties:
+    id:
+      type: integer
+      format: int64
+    title:
+      type: string
+    description:
+      type: string
+    startDate:
+      type: string
+      format: date-time
+    endDate:
+      type: string
+      format: date-time
+    timeLimit:
+      type: integer
+      description: Time limit in minutes
+    allowNavigation:
+      type: boolean
+    assignmentCount:
+      type: integer
+    timeStatus:
+      type: string
+      enum:
+        - PAST
+        - ACTIVE
+        - UPCOMING
+      description: Time-based status of the test
+    attemptStatus:
+      type: string
+      enum:
+        - NOT_STARTED
+        - IN_PROGRESS
+        - COMPLETED
+      description: Student's attempt status for this test
+    attemptId:
+      type: integer
+      format: int64
+      description: ID of the attempt if exists
+    attemptStartedAt:
+      type: string
+      format: date-time
+    attemptFinishedAt:
+      type: string
+      format: date-time
+    score:
+      type: number
+      format: float
+      description: Score if test is completed
+    maxScore:
+      type: number
+      format: float
+      description: Maximum possible score
+    createdByName:
+      type: string
+      description: Name of the test creator
+ErrorResponse:
+  type: object
+  properties:
+    error:
+      type: string
+    message:
+      type: string
+    timestamp:
+      type: string
+      format: date-time
+    path:
+      type: string
+
+UserSecurity:
+  type: object
+  description: Internal user representation with security-sensitive data
+  properties:
+    id:
+      type: integer
+      format: int64
+    username:
+      type: string
+      minLength: 3
+      maxLength: 50
+    email:
+      type: string
+      format: email
+      maxLength: 100
+    password:
+      type: string
+      writeOnly: true
+      description: Password hash (never returned in responses)
+      minLength: 6
+      maxLength: 255
+    firstName:
+      type: string
+      minLength: 2
+      maxLength: 50
+    lastName:
+      type: string
+      minLength: 2
+      maxLength: 50
+    role:
+      $ref: '#/UserRole'
+      description: Primary role (deprecated, use roles instead)
+    roles:
+      type: array
+      items:
+        $ref: '#/UserRole'
+      description: List of all user roles (supports multiple roles)
+    isActive:
+      type: boolean
+      default: true
+    studentNumber:
+      type: string
+      maxLength: 20
+      description: Student number for STUDENT role
+    employeeId:
+      type: string
+      maxLength: 20
+      description: Employee ID for TEACHER role
+    createdAt:
+      type: string
+      format: date-time
+      readOnly: true
+    updatedAt:
+      type: string
+      format: date-time
+      readOnly: true

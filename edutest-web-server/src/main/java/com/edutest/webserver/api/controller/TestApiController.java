@@ -11,14 +11,13 @@ import com.edutest.dto.SubmitAnswerRequestDto;
 import com.edutest.dto.TestResultResponseDto;
 import com.edutest.dto.TestStatsSummaryDto;
 import com.edutest.dto.TestSubmissionResultDto;
-import com.edutest.persistance.entity.test.TestAttemptEntity;
-import com.edutest.persistance.entity.user.UserEntity;
-import com.edutest.persistance.entity.user.UserEntityRole;
+import com.edutest.persistence.entity.test.TestAttemptEntity;
+import com.edutest.persistence.entity.user.UserEntity;
+import com.edutest.persistence.entity.user.UserEntityRole;
 import com.edutest.dto.AttemptIncidentDto;
 import com.edutest.dto.RecordIncidentRequestDto;
 import com.edutest.dto.RunStatusDto;
 import com.edutest.dto.SubmitStatusDto;
-import com.edutest.service.TestAttemptService;
 import com.edutest.service.attempt.TestAttemptManagementService;
 import com.edutest.service.answer.AnswerSubmissionService;
 import com.edutest.service.answer.AsyncTestSubmissionService;
@@ -64,7 +63,6 @@ public class TestApiController implements TestsApi {
 
     private final TestService testService;
     private final StudentGroupService studentGroupService;
-    private final TestAttemptService testAttemptService;
     private final TestAttemptManagementService testAttemptManagementService;
     private final TestMapper testMapper;
     private final SecurityContextHelper securityContextHelper;
@@ -109,23 +107,27 @@ public class TestApiController implements TestsApi {
     }
 
     @Override
+    public ResponseEntity<List<Test>> getDeletedTests() {
+        log.info("Listing deleted tests");
+        List<Test> result = testService.getDeletedTests().stream()
+                .map(testMapper::toApiTest)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(result);
+    }
+
+    @Override
+    public ResponseEntity<Test> restoreTest(Long testId) {
+        log.info("Restoring test: {}", testId);
+        com.edutest.domain.test.Test restored = testService.restoreTest(testId);
+        return ResponseEntity.ok(testMapper.toApiTest(restored));
+    }
+
+    @Override
     public ResponseEntity<List<Test>> getTests(Long groupId) {
         UserEntity currentUser = securityContextHelper.getCurrentUserEntity();
         log.info("Getting tests for user={}, groupId={}", currentUser.getId(), groupId);
 
-        List<com.edutest.domain.test.Test> tests;
-
-        if (groupId != null) {
-            tests = testService.findTestsByGroup(groupId);
-        } else if (currentUser.isStudent()) {
-            tests = testService.findAvailableTestsForStudent(currentUser.getId());
-        } else if (currentUser.isTeacher()) {
-            tests = testService.findByCreatedBy(currentUser.getId());
-        } else {
-            tests = List.of();
-        }
-
-        List<Test> result = tests.stream()
+        List<Test> result = testService.findTestsForUser(currentUser, groupId).stream()
                 .map(testMapper::toApiTest)
                 .collect(Collectors.toList());
 

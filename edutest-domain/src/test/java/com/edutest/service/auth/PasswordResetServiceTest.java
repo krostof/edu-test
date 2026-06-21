@@ -1,9 +1,9 @@
 package com.edutest.service.auth;
 
-import com.edutest.persistance.entity.auth.PasswordResetTokenEntity;
-import com.edutest.persistance.entity.user.UserEntity;
-import com.edutest.persistance.repository.PasswordResetTokenJpaRepository;
-import com.edutest.persistance.repository.UserRepository;
+import com.edutest.persistence.entity.auth.PasswordResetTokenEntity;
+import com.edutest.persistence.entity.user.UserEntity;
+import com.edutest.persistence.repository.PasswordResetTokenJpaRepository;
+import com.edutest.persistence.repository.UserRepository;
 import com.edutest.service.email.EmailService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

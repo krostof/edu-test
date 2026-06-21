@@ -1,7 +1,7 @@
 package com.edutest.codeexecution;
 
-import com.edutest.persistance.entity.code.CompilationStatusEnum;
-import com.edutest.persistance.entity.code.ExecutionStatusEnum;
+import com.edutest.persistence.entity.code.CompilationStatusEnum;
+import com.edutest.persistence.entity.code.ExecutionStatusEnum;
 import lombok.Builder;
 import lombok.Getter;
 

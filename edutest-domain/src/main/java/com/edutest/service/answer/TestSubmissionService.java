@@ -2,19 +2,19 @@ package com.edutest.service.answer;
 
 import com.edutest.dto.TestSubmissionResultDto;
 import com.edutest.event.TestAttemptSubmittedEvent;
-import com.edutest.persistance.entity.assigment.AssignmentEntity;
-import com.edutest.persistance.entity.assigment.AssignmentType;
-import com.edutest.persistance.entity.assigment.common.AssignmentAnswerEntity;
-import com.edutest.persistance.entity.code.CodeSubmissionEntity;
-import com.edutest.persistance.entity.test.TestAttemptEntity;
-import com.edutest.persistance.entity.test.TestEntity;
-import com.edutest.persistance.entity.code.ExecutionStatusEnum;
-import com.edutest.persistance.repository.*;
+import com.edutest.persistence.entity.assignment.AssignmentEntity;
+import com.edutest.persistence.entity.assignment.AssignmentType;
+import com.edutest.persistence.entity.assignment.common.AssignmentAnswerEntity;
+import com.edutest.persistence.entity.code.CodeSubmissionEntity;
+import com.edutest.persistence.entity.test.TestAttemptEntity;
+import com.edutest.persistence.entity.test.TestEntity;
+import com.edutest.persistence.entity.code.ExecutionStatusEnum;
+import com.edutest.persistence.repository.*;
+import com.edutest.service.attempt.AttemptAccessValidator;
 import com.edutest.service.codeexecution.CodeExecutionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,6 +32,7 @@ public class TestSubmissionService {
     private final AssignmentJpaRepository assignmentRepository;
     private final CodeExecutionService codeExecutionService;
     private final ApplicationEventPublisher eventPublisher;
+    private final AttemptAccessValidator attemptAccessValidator;
 
     /**
      * Pre-flight check for {@link #submitTestAttempt} — runs the same ownership/state
@@ -43,12 +44,7 @@ public class TestSubmissionService {
         TestAttemptEntity attempt = testAttemptRepository.findByIdWithTest(attemptId)
                 .orElseThrow(() -> new IllegalArgumentException("Test attempt not found"));
 
-        if (!attempt.getTestEntity().getId().equals(testId)) {
-            throw new IllegalArgumentException("Test attempt does not belong to this test");
-        }
-        if (!attempt.getStudent().getId().equals(studentId)) {
-            throw new AccessDeniedException("You do not have access to this test attempt");
-        }
+        attemptAccessValidator.validateOwnership(attempt, testId, studentId);
         if (attempt.isFinished()) {
             throw new IllegalStateException("Test attempt is already completed");
         }
@@ -62,12 +58,7 @@ public class TestSubmissionService {
         TestAttemptEntity attempt = testAttemptRepository.findByIdWithTest(attemptId)
                 .orElseThrow(() -> new IllegalArgumentException("Test attempt not found"));
 
-        if (!attempt.getTestEntity().getId().equals(testId)) {
-            throw new IllegalArgumentException("Test attempt does not belong to this test");
-        }
-        if (!attempt.getStudent().getId().equals(studentId)) {
-            throw new AccessDeniedException("You do not have access to this test attempt");
-        }
+        attemptAccessValidator.validateOwnership(attempt, testId, studentId);
     }
 
     @Transactional
@@ -75,13 +66,7 @@ public class TestSubmissionService {
         TestAttemptEntity attempt = testAttemptRepository.findByIdWithTest(attemptId)
                 .orElseThrow(() -> new IllegalArgumentException("Test attempt not found"));
 
-        if (!attempt.getTestEntity().getId().equals(testId)) {
-            throw new IllegalArgumentException("Test attempt does not belong to this test");
-        }
-
-        if (!attempt.getStudent().getId().equals(studentId)) {
-            throw new AccessDeniedException("You do not have access to this test attempt");
-        }
+        attemptAccessValidator.validateOwnership(attempt, testId, studentId);
 
         if (attempt.isFinished()) {
             throw new IllegalStateException("Test attempt is already completed");

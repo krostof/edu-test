@@ -1,11 +1,11 @@
 package com.edutest.codeexecution;
 
 import com.edutest.codeexecution.docker.DockerCodeExecutor;
-import com.edutest.persistance.entity.assigment.coding.CodingAssignmentEntity;
-import com.edutest.persistance.entity.assigment.coding.TestCaseEntity;
-import com.edutest.persistance.entity.code.CodeSubmissionEntity;
-import com.edutest.persistance.entity.code.CompilationStatusEnum;
-import com.edutest.persistance.entity.code.ExecutionStatusEnum;
+import com.edutest.persistence.entity.assignment.coding.CodingAssignmentEntity;
+import com.edutest.persistence.entity.assignment.coding.TestCaseEntity;
+import com.edutest.persistence.entity.code.CodeSubmissionEntity;
+import com.edutest.persistence.entity.code.CompilationStatusEnum;
+import com.edutest.persistence.entity.code.ExecutionStatusEnum;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -46,7 +46,7 @@ class DockerCodeExecutionServiceTest {
         tc1.setId(1L);
 
         assignment = new CodingAssignmentEntity();
-        assignment.setPoints(10);
+        assignment.setPoints(10f);
         assignment.setTimeLimitMs(2_000);
         assignment.setMemoryLimitMb(128);
         assignment.setTestCases(new ArrayList<>(List.of(tc1)));

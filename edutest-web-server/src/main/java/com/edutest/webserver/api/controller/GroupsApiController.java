@@ -3,23 +3,18 @@ package com.edutest.webserver.api.controller;
 import com.edutest.api.GroupsApi;
 import com.edutest.api.model.*;
 import com.edutest.domain.group.StudentGroup;
-import com.edutest.domain.user.User;
-import com.edutest.persistance.entity.user.UserEntity;
-import com.edutest.persistance.entity.user.UserEntityRole;
-import com.edutest.persistance.repository.UserRepository;
+import com.edutest.persistence.entity.user.UserEntity;
 import com.edutest.service.groupservice.StudentGroupService;
-import com.edutest.util.UserMapper;
+import com.edutest.util.StudentGroupMapper;
 import com.edutest.commons.SecurityContextHelper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
@@ -30,28 +25,15 @@ public class GroupsApiController implements GroupsApi {
 
     private final StudentGroupService studentGroupService;
     private final SecurityContextHelper securityContextHelper;
-    private final UserMapper userMapper;
-    private final UserRepository userRepository;
+    private final StudentGroupMapper studentGroupMapper;
 
     @Override
     public ResponseEntity<List<com.edutest.api.model.StudentGroup>> getGroups() {
         UserEntity currentUser = securityContextHelper.getCurrentUserEntity();
         log.info("Getting groups for user={}", currentUser.getId());
 
-        List<StudentGroup> groups;
-        if (currentUser.isStudent()) {
-            Optional<StudentGroup> studentGroup = studentGroupService.findByStudent(currentUser.getId());
-            groups = studentGroup.map(List::of).orElse(List.of());
-        } else if (currentUser.isAdmin()) {
-            groups = studentGroupService.findAll(Pageable.unpaged()).getContent();
-        } else if (currentUser.isTeacher()) {
-            groups = studentGroupService.findByTeacher(currentUser.getId());
-        } else {
-            groups = List.of();
-        }
-
-        List<com.edutest.api.model.StudentGroup> result = groups.stream()
-                .map(this::toApiStudentGroup)
+        List<com.edutest.api.model.StudentGroup> result = studentGroupService.findGroupsForUser(currentUser).stream()
+                .map(studentGroupMapper::toApiStudentGroup)
                 .collect(Collectors.toList());
 
         return ResponseEntity.ok(result);
@@ -66,14 +48,14 @@ public class GroupsApiController implements GroupsApi {
                 request.getName(), request.getDescription(), request.getTeacherIds());
 
         log.info("Group created with id={}", created.getId());
-        return ResponseEntity.status(201).body(toApiStudentGroup(created));
+        return ResponseEntity.status(201).body(studentGroupMapper.toApiStudentGroup(created));
     }
 
     @Override
     public ResponseEntity<StudentGroupDetails> getGroupById(Long groupId) {
         log.info("Getting group by id={}", groupId);
         StudentGroup group = studentGroupService.findById(groupId);
-        return ResponseEntity.ok(toApiStudentGroupDetails(group));
+        return ResponseEntity.ok(studentGroupMapper.toApiStudentGroupDetails(group));
     }
 
     @Override
@@ -82,7 +64,7 @@ public class GroupsApiController implements GroupsApi {
         log.info("Updating group id={}", groupId);
         StudentGroup updated = studentGroupService.updateStudentGroup(
                 groupId, request.getName(), request.getDescription());
-        return ResponseEntity.ok(toApiStudentGroup(updated));
+        return ResponseEntity.ok(studentGroupMapper.toApiStudentGroup(updated));
     }
 
     @Override
@@ -98,7 +80,7 @@ public class GroupsApiController implements GroupsApi {
     public ResponseEntity<List<com.edutest.api.model.StudentGroup>> getDeletedGroups() {
         log.info("Listing deleted groups");
         List<com.edutest.api.model.StudentGroup> result = studentGroupService.getDeletedGroups().stream()
-                .map(this::toApiStudentGroup)
+                .map(studentGroupMapper::toApiStudentGroup)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(result);
     }
@@ -108,7 +90,7 @@ public class GroupsApiController implements GroupsApi {
     public ResponseEntity<com.edutest.api.model.StudentGroup> restoreGroup(Long groupId) {
         log.info("Restoring group with id={}", groupId);
         StudentGroup restored = studentGroupService.restoreGroup(groupId);
-        return ResponseEntity.ok(toApiStudentGroup(restored));
+        return ResponseEntity.ok(studentGroupMapper.toApiStudentGroup(restored));
     }
 
     // Teacher management
@@ -151,56 +133,5 @@ public class GroupsApiController implements GroupsApi {
         log.info("Removing student {} from group {}", studentId, groupId);
         studentGroupService.removeStudentFromGroup(groupId, studentId);
         return ResponseEntity.noContent().build();
-    }
-
-    private com.edutest.api.model.StudentGroup toApiStudentGroup(StudentGroup domain) {
-        com.edutest.api.model.StudentGroup api = new com.edutest.api.model.StudentGroup();
-        api.setId(domain.getId());
-        api.setName(domain.getName());
-        api.setDescription(domain.getDescription());
-
-        if (domain.getTeachers() != null) {
-            List<UserProfile> teacherProfiles = domain.getTeachers().stream()
-                    .map(this::toApiUserProfile)
-                    .collect(Collectors.toList());
-            api.setTeachers(teacherProfiles);
-        }
-
-        return api;
-    }
-
-    private StudentGroupDetails toApiStudentGroupDetails(StudentGroup domain) {
-        StudentGroupDetails details = new StudentGroupDetails();
-        details.setId(domain.getId());
-        details.setName(domain.getName());
-        details.setDescription(domain.getDescription());
-
-        if (domain.getTeachers() != null) {
-            List<UserProfile> teacherProfiles = domain.getTeachers().stream()
-                    .map(this::toApiUserProfile)
-                    .collect(Collectors.toList());
-            details.setTeachers(teacherProfiles);
-        }
-
-        if (domain.getStudents() != null) {
-            List<UserProfile> studentProfiles = domain.getStudents().stream()
-                    .map(this::toApiUserProfile)
-                    .collect(Collectors.toList());
-            details.setStudents(studentProfiles);
-        }
-
-        return details;
-    }
-
-    private UserProfile toApiUserProfile(User user) {
-        UserProfile profile = new UserProfile();
-        profile.setId(user.getId());
-        profile.setUsername(user.getUsername());
-        profile.setEmail(user.getEmail());
-        profile.setFirstName(user.getFirstName());
-        profile.setLastName(user.getLastName());
-        profile.setIsActive(user.getIsActive());
-
-        return profile;
     }
 }

@@ -5,7 +5,7 @@ import com.edutest.api.model.UpdateProfileRequest;
 import com.edutest.api.model.UserProfile;
 import com.edutest.commons.SecurityContextHelper;
 import com.edutest.domain.user.User;
-import com.edutest.persistance.entity.user.UserEntity;
+import com.edutest.persistence.entity.user.UserEntity;
 import com.edutest.service.userservice.UserService;
 import com.edutest.util.UserMapper;
 import lombok.RequiredArgsConstructor;
@@ -37,16 +37,12 @@ public class UserApiController implements UsersApi {
         log.info("Updating current user profile");
         UserEntity currentUser = securityContextHelper.getCurrentUserEntity();
 
-        userService.updateUserProfile(
+        UserProfile profile = userService.updateUserProfile(
                 currentUser.getId(),
                 request.getFirstName(),
                 request.getLastName(),
                 request.getEmail()
         );
-
-        // Fetch the updated entity to build the profile response
-        UserEntity updatedEntity = securityContextHelper.getCurrentUserEntity();
-        UserProfile profile = userMapper.toUserProfile(updatedEntity);
 
         return ResponseEntity.ok(profile);
     }

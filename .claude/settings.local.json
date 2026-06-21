@@ -3,7 +3,12 @@
     "allow": [
       "Bash(mvn clean:*)",
       "Bash(mvn test:*)",
-      "Bash(mvn compile:*)"
+      "Bash(mvn compile:*)",
+      "Bash(mvn -pl edutest-domain -am test-compile)",
+      "Bash(awk '{print}')",
+      "Bash(xargs wc -l)",
+      "PowerShell(mvn clean *)",
+      "PowerShell(mvn *)"
     ],
     "deny": [],
     "ask": []

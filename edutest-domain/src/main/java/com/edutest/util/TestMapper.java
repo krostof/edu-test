@@ -5,14 +5,17 @@ import com.edutest.domain.user.User;
 import com.edutest.dto.PreviousAnswerDto;
 import com.edutest.dto.QuestionOptionDto;
 import com.edutest.dto.QuestionViewDto;
+import com.edutest.dto.StudentTestDto;
 import com.edutest.dto.TestAttemptStateDto;
-import com.edutest.persistance.entity.test.TestAttemptEntity;
-import com.edutest.persistance.entity.test.TestEntity;
-import com.edutest.persistance.entity.user.UserEntity;
-import com.edutest.persistance.repository.UserRepository;
+import com.edutest.persistence.entity.test.TestAttemptEntity;
+import com.edutest.persistence.entity.test.TestEntity;
+import com.edutest.persistence.entity.user.UserEntity;
+import com.edutest.persistence.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.stream.Collectors;
@@ -22,7 +25,7 @@ import java.util.stream.Collectors;
 public class TestMapper {
 
     private final UserMapper userMapper;
-    private final AssignmentMapper assignmentMapper;
+    private final AssignmentApiMapper assignmentApiMapper;
     private final UserRepository userRepository;
 
     /**
@@ -119,7 +122,7 @@ public class TestMapper {
 
         if (domain.getAssignments() != null) {
             details.setAssignments(domain.getAssignments().stream()
-                    .map(assignmentMapper::toApiAssignment)
+                    .map(assignmentApiMapper::toApiAssignment)
                     .collect(Collectors.toList()));
         }
 
@@ -180,6 +183,33 @@ public class TestMapper {
         });
 
         return profile;
+    }
+
+    public StudentTestResponse toApiStudentTestResponse(StudentTestDto dto) {
+        StudentTestResponse response = new StudentTestResponse();
+        response.setId(dto.getId());
+        response.setTitle(dto.getTitle());
+        response.setDescription(dto.getDescription());
+        response.setStartDate(toOffsetDateTime(dto.getStartDate()));
+        response.setEndDate(toOffsetDateTime(dto.getEndDate()));
+        response.setTimeLimit(dto.getTimeLimit());
+        response.setAllowNavigation(dto.getAllowNavigation());
+        response.setAssignmentCount(dto.getAssignmentCount());
+        response.setTimeStatus(dto.getTimeStatus() != null
+                ? StudentTestResponse.TimeStatusEnum.fromValue(dto.getTimeStatus()) : null);
+        response.setAttemptStatus(dto.getAttemptStatus() != null
+                ? StudentTestResponse.AttemptStatusEnum.fromValue(dto.getAttemptStatus()) : null);
+        response.setAttemptId(dto.getAttemptId());
+        response.setAttemptStartedAt(toOffsetDateTime(dto.getAttemptStartedAt()));
+        response.setAttemptFinishedAt(toOffsetDateTime(dto.getAttemptFinishedAt()));
+        response.setScore(dto.getScore());
+        response.setMaxScore(dto.getMaxScore());
+        response.setCreatedByName(dto.getCreatedByName());
+        return response;
+    }
+
+    private OffsetDateTime toOffsetDateTime(LocalDateTime localDateTime) {
+        return localDateTime != null ? localDateTime.atOffset(ZoneOffset.UTC) : null;
     }
 
     public TestAttemptState toApiAttemptState(TestAttemptStateDto dto) {

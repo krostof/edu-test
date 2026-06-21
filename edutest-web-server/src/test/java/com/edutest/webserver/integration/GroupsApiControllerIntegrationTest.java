@@ -1,9 +1,9 @@
 package com.edutest.webserver.integration;
 
-import com.edutest.persistance.entity.group.StudentGroupEntity;
-import com.edutest.persistance.entity.user.UserEntity;
-import com.edutest.persistance.entity.user.UserEntityRole;
-import com.edutest.persistance.repository.StudentGroupJpaRepository;
+import com.edutest.persistence.entity.group.StudentGroupEntity;
+import com.edutest.persistence.entity.user.UserEntity;
+import com.edutest.persistence.entity.user.UserEntityRole;
+import com.edutest.persistence.repository.StudentGroupJpaRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

@@ -2,13 +2,14 @@ package com.edutest.service.incident;
 
 import com.edutest.dto.AttemptIncidentDto;
 import com.edutest.dto.RecordIncidentRequestDto;
-import com.edutest.persistance.entity.test.AttemptIncidentEntity;
-import com.edutest.persistance.entity.test.IncidentTypeEnum;
-import com.edutest.persistance.entity.test.TestAttemptEntity;
-import com.edutest.persistance.entity.test.TestEntity;
-import com.edutest.persistance.entity.user.UserEntity;
-import com.edutest.persistance.repository.AttemptIncidentJpaRepository;
-import com.edutest.persistance.repository.TestAttemptJpaRepository;
+import com.edutest.persistence.entity.test.AttemptIncidentEntity;
+import com.edutest.persistence.entity.test.IncidentTypeEnum;
+import com.edutest.persistence.entity.test.TestAttemptEntity;
+import com.edutest.persistence.entity.test.TestEntity;
+import com.edutest.persistence.entity.user.UserEntity;
+import com.edutest.persistence.repository.AttemptIncidentJpaRepository;
+import com.edutest.persistence.repository.TestAttemptJpaRepository;
+import com.edutest.service.attempt.AttemptAccessValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -43,6 +45,9 @@ class AttemptIncidentServiceTest {
 
     @Mock
     private TestAttemptJpaRepository attemptRepository;
+
+    @Spy
+    private AttemptAccessValidator attemptAccessValidator = new AttemptAccessValidator();
 
     @InjectMocks
     private AttemptIncidentService service;

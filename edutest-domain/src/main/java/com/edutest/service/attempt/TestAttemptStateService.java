@@ -4,23 +4,23 @@ import com.edutest.dto.PreviousAnswerDto;
 import com.edutest.dto.QuestionOptionDto;
 import com.edutest.dto.QuestionViewDto;
 import com.edutest.dto.TestAttemptStateDto;
-import com.edutest.persistance.entity.assigment.AssignmentEntity;
-import com.edutest.persistance.entity.assigment.AssignmentType;
-import com.edutest.persistance.entity.assigment.coding.CodingAssignmentEntity;
-import com.edutest.persistance.entity.assigment.common.AssignmentAnswerEntity;
-import com.edutest.persistance.entity.assigment.common.ChoiceOptionEntity;
-import com.edutest.persistance.entity.assigment.multiplechoice.MultipleChoiceAnswerEntity;
-import com.edutest.persistance.entity.assigment.multiplechoice.MultipleChoiceAssignmentEntity;
-import com.edutest.persistance.entity.assigment.openquestion.OpenQuestionAnswerEntity;
-import com.edutest.persistance.entity.assigment.singlechoice.SingleChoiceAnswerEntity;
-import com.edutest.persistance.entity.assigment.singlechoice.SingleChoiceAssignmentEntityEntity;
-import com.edutest.persistance.entity.code.CodeSubmissionEntity;
-import com.edutest.persistance.entity.test.TestAttemptEntity;
-import com.edutest.persistance.entity.test.TestEntity;
-import com.edutest.persistance.repository.AssignmentAnswerJpaRepository;
-import com.edutest.persistance.repository.AssignmentJpaRepository;
-import com.edutest.persistance.repository.CodeSubmissionJpaRepository;
-import com.edutest.persistance.repository.TestAttemptJpaRepository;
+import com.edutest.persistence.entity.assignment.AssignmentEntity;
+import com.edutest.persistence.entity.assignment.AssignmentType;
+import com.edutest.persistence.entity.assignment.coding.CodingAssignmentEntity;
+import com.edutest.persistence.entity.assignment.common.AssignmentAnswerEntity;
+import com.edutest.persistence.entity.assignment.common.ChoiceOptionEntity;
+import com.edutest.persistence.entity.assignment.multiplechoice.MultipleChoiceAnswerEntity;
+import com.edutest.persistence.entity.assignment.multiplechoice.MultipleChoiceAssignmentEntity;
+import com.edutest.persistence.entity.assignment.openquestion.OpenQuestionAnswerEntity;
+import com.edutest.persistence.entity.assignment.singlechoice.SingleChoiceAnswerEntity;
+import com.edutest.persistence.entity.assignment.singlechoice.SingleChoiceAssignmentEntity;
+import com.edutest.persistence.entity.code.CodeSubmissionEntity;
+import com.edutest.persistence.entity.test.TestAttemptEntity;
+import com.edutest.persistence.entity.test.TestEntity;
+import com.edutest.persistence.repository.AssignmentAnswerJpaRepository;
+import com.edutest.persistence.repository.AssignmentJpaRepository;
+import com.edutest.persistence.repository.CodeSubmissionJpaRepository;
+import com.edutest.persistence.repository.TestAttemptJpaRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
@@ -45,13 +45,14 @@ public class TestAttemptStateService {
     private final AssignmentAnswerJpaRepository answerRepository;
     private final CodeSubmissionJpaRepository codeSubmissionRepository;
     private final AttemptRandomizationService randomizationService;
+    private final AttemptAccessValidator attemptAccessValidator;
 
     @Transactional(readOnly = true)
     public TestAttemptStateDto getAttemptState(Long testId, Long attemptId, Long studentId) {
         TestAttemptEntity attempt = testAttemptRepository.findByIdWithTestAndStudent(attemptId)
                 .orElseThrow(() -> new IllegalArgumentException("Test attempt not found"));
 
-        validateAccess(attempt, testId, studentId);
+        attemptAccessValidator.validateOwnership(attempt, testId, studentId);
 
         TestEntity test = attempt.getTestEntity();
         List<Long> assignmentOrder = randomizationService.getAssignmentOrder(attempt);
@@ -82,7 +83,7 @@ public class TestAttemptStateService {
         TestAttemptEntity attempt = testAttemptRepository.findByIdWithTestAndStudent(attemptId)
                 .orElseThrow(() -> new IllegalArgumentException("Test attempt not found"));
 
-        validateAccess(attempt, testId, studentId);
+        attemptAccessValidator.validateOwnership(attempt, testId, studentId);
         validateAttemptInProgress(attempt);
         validateQuestionAccess(attempt, questionIndex);
 
@@ -127,7 +128,7 @@ public class TestAttemptStateService {
         TestAttemptEntity attempt = testAttemptRepository.findByIdWithTest(attemptId)
                 .orElseThrow(() -> new IllegalArgumentException("Test attempt not found"));
 
-        validateAccess(attempt, testId, studentId);
+        attemptAccessValidator.validateOwnership(attempt, testId, studentId);
         validateAttemptInProgress(attempt);
         validateNavigationAllowed(attempt, questionIndex);
 
@@ -140,16 +141,6 @@ public class TestAttemptStateService {
         testAttemptRepository.save(attempt);
 
         log.debug("Updated navigation to index {} for attempt {}", questionIndex, attemptId);
-    }
-
-    private void validateAccess(TestAttemptEntity attempt, Long testId, Long studentId) {
-        if (!attempt.getTestEntity().getId().equals(testId)) {
-            throw new IllegalArgumentException("Test attempt does not belong to this test");
-        }
-
-        if (!attempt.getStudent().getId().equals(studentId)) {
-            throw new AccessDeniedException("You do not have access to this test attempt");
-        }
     }
 
     private void validateAttemptInProgress(TestAttemptEntity attempt) {
@@ -231,7 +222,7 @@ public class TestAttemptStateService {
     private List<QuestionOptionDto> getOptionsForQuestion(TestAttemptEntity attempt, AssignmentEntity assignment) {
         List<ChoiceOptionEntity> options = null;
 
-        if (assignment instanceof SingleChoiceAssignmentEntityEntity singleChoice) {
+        if (assignment instanceof SingleChoiceAssignmentEntity singleChoice) {
             options = singleChoice.getOptions();
         } else if (assignment instanceof MultipleChoiceAssignmentEntity multipleChoice) {
             options = multipleChoice.getOptions();

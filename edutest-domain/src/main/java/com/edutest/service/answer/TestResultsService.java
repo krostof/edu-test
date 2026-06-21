@@ -3,15 +3,16 @@ package com.edutest.service.answer;
 import com.edutest.dto.AnswerDto;
 import com.edutest.dto.AssignmentResultDto;
 import com.edutest.dto.TestResultResponseDto;
-import com.edutest.persistance.entity.assigment.AssignmentEntity;
-import com.edutest.persistance.entity.assigment.AssignmentType;
-import com.edutest.persistance.entity.assigment.common.AssignmentAnswerEntity;
-import com.edutest.persistance.entity.assigment.multiplechoice.MultipleChoiceAnswerEntity;
-import com.edutest.persistance.entity.assigment.openquestion.OpenQuestionAnswerEntity;
-import com.edutest.persistance.entity.assigment.singlechoice.SingleChoiceAnswerEntity;
-import com.edutest.persistance.entity.code.CodeSubmissionEntity;
-import com.edutest.persistance.entity.test.TestAttemptEntity;
-import com.edutest.persistance.repository.*;
+import com.edutest.persistence.entity.assignment.AssignmentEntity;
+import com.edutest.persistence.entity.assignment.AssignmentType;
+import com.edutest.persistence.entity.assignment.common.AssignmentAnswerEntity;
+import com.edutest.persistence.entity.assignment.multiplechoice.MultipleChoiceAnswerEntity;
+import com.edutest.persistence.entity.assignment.openquestion.OpenQuestionAnswerEntity;
+import com.edutest.persistence.entity.assignment.singlechoice.SingleChoiceAnswerEntity;
+import com.edutest.persistence.entity.code.CodeSubmissionEntity;
+import com.edutest.persistence.entity.test.TestAttemptEntity;
+import com.edutest.persistence.repository.*;
+import com.edutest.service.attempt.AttemptAccessValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -29,19 +30,14 @@ public class TestResultsService {
     private final AssignmentJpaRepository assignmentRepository;
     private final AssignmentAnswerJpaRepository answerRepository;
     private final CodeSubmissionJpaRepository codeSubmissionRepository;
+    private final AttemptAccessValidator attemptAccessValidator;
 
     @Transactional(readOnly = true)
     public TestResultResponseDto getTestResults(Long testId, Long attemptId, Long studentId) {
         TestAttemptEntity attempt = testAttemptRepository.findByIdWithTestAndStudent(attemptId)
                 .orElseThrow(() -> new IllegalArgumentException("Test attempt not found"));
 
-        if (!attempt.getTestEntity().getId().equals(testId)) {
-            throw new IllegalArgumentException("Test attempt does not belong to this test");
-        }
-
-        if (!attempt.getStudent().getId().equals(studentId)) {
-            throw new AccessDeniedException("You do not have access to this test attempt");
-        }
+        attemptAccessValidator.validateOwnership(attempt, testId, studentId);
 
         if (!attempt.isFinished()) {
             throw new AccessDeniedException("Test results are not available until the test is completed");

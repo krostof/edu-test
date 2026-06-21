@@ -14,8 +14,9 @@ services:
       - postgres_data:/var/lib/postgresql/data
       # Custom PostgreSQL configuration
       - ./postgresql.conf:/etc/postgresql/postgresql.conf:ro
-      # Initialization scripts - wszystkie pliki SQL z katalogu init.sql
-      - ./init.sql:/docker-entrypoint-initdb.d:ro
+      # Seed scripts mounted (NOT auto-run): schema is built by Flyway at app start,
+      # so the seed must run AFTER that via ./seed.ps1 (psql -f /seed/01-seed.sql).
+      - ./init.sql:/seed:ro
       # Backup directory (host machine)
       - ./backups:/backups
       # Logs directory

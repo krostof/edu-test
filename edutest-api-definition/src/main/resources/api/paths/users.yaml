@@ -1,0 +1,43 @@
+users_profile:
+  get:
+    tags:
+      - Users
+    summary: Get current user profile
+    description: Get profile information for authenticated user
+    operationId: getCurrentUserProfile
+    security:
+      - BearerAuth: []
+    responses:
+      '200':
+        description: User profile retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/UserProfile
+      '401':
+        description: Unauthorized
+  put:
+    tags:
+      - Users
+    summary: Update current user profile
+    description: Update profile information for authenticated user
+    operationId: updateCurrentUserProfile
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/_schemas.yaml#/UpdateProfileRequest
+    responses:
+      '200':
+        description: Profile updated successfully
+        content:
+          application/json:
+            schema:
+              $ref: ../components/_schemas.yaml#/UserProfile
+      '400':
+        description: Invalid input data
+      '401':
+        description: Unauthorized

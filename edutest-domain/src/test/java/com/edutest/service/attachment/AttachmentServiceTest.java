@@ -1,14 +1,14 @@
 package com.edutest.service.attachment;
 
-import com.edutest.persistance.entity.attachment.AttachmentEntity;
-import com.edutest.persistance.entity.assigment.openquestion.OpenQuestionAssignmentEntityEntity;
-import com.edutest.persistance.entity.test.TestAttemptEntity;
-import com.edutest.persistance.entity.test.TestEntity;
-import com.edutest.persistance.entity.user.UserEntity;
-import com.edutest.persistance.repository.AssignmentJpaRepository;
-import com.edutest.persistance.repository.AttachmentRepository;
-import com.edutest.persistance.repository.TestAttemptJpaRepository;
-import com.edutest.persistance.repository.UserRepository;
+import com.edutest.persistence.entity.attachment.AttachmentEntity;
+import com.edutest.persistence.entity.assignment.openquestion.OpenQuestionAssignmentEntity;
+import com.edutest.persistence.entity.test.TestAttemptEntity;
+import com.edutest.persistence.entity.test.TestEntity;
+import com.edutest.persistence.entity.user.UserEntity;
+import com.edutest.persistence.repository.AssignmentJpaRepository;
+import com.edutest.persistence.repository.AttachmentRepository;
+import com.edutest.persistence.repository.TestAttemptJpaRepository;
+import com.edutest.persistence.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -350,8 +350,8 @@ class AttachmentServiceTest {
         return file;
     }
 
-    private OpenQuestionAssignmentEntityEntity createAssignmentEntity() {
-        OpenQuestionAssignmentEntityEntity assignment = new OpenQuestionAssignmentEntityEntity();
+    private OpenQuestionAssignmentEntity createAssignmentEntity() {
+        OpenQuestionAssignmentEntity assignment = new OpenQuestionAssignmentEntity();
         assignment.setId(5L);
         assignment.setTestEntity(testEntity);
         return assignment;
