@@ -28,7 +28,7 @@ public class AdminApiController implements AdminApi {
 
     @Override
     public ResponseEntity<UserProfile> createTeacher(CreateTeacherRequest createTeacherRequest) {
-        log.info("Creating teacher with username: {}", createTeacherRequest.getUsername());
+        log.info("Creating teacher with email: {}", createTeacherRequest.getEmail());
         UserProfile teacher = userManagementService.createTeacher(createTeacherRequest);
         log.info("Teacher created successfully: {}", teacher.getUsername());
         return ResponseEntity.status(201).body(teacher);
