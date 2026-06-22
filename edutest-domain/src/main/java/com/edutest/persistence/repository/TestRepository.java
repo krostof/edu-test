@@ -69,6 +69,11 @@ public interface TestRepository extends JpaRepository<TestEntity, Long> {
     @Query(value = "UPDATE tests SET deleted_at = NULL WHERE id = :id", nativeQuery = true)
     void restoreById(@Param("id") Long id);
 
+    @Query("SELECT COUNT(DISTINCT s.id) FROM TestEntity t " +
+            "JOIN t.assignedGroups g JOIN g.students s " +
+            "WHERE t.id = :testId AND s.isActive = true")
+    long countEligibleStudents(@Param("testId") Long testId);
+
     long count();
 
     long countByCreatedBy(UserEntity createdBy);

@@ -1093,6 +1093,13 @@ TestResultResponse:
     isFullyGraded:
       type: boolean
       description: Whether all assignments have been graded
+    resultsAvailable:
+      type: boolean
+      description: Whether results are unlocked for the student (test closed or all assigned students finished)
+    availableAfter:
+      type: string
+      format: date-time
+      description: When results will become available (test endDate); set when resultsAvailable is false
     assignmentResults:
       type: array
       items:

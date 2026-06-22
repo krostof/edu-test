@@ -31,6 +31,7 @@ public class TestResultsService {
     private final AssignmentAnswerJpaRepository answerRepository;
     private final CodeSubmissionJpaRepository codeSubmissionRepository;
     private final AttemptAccessValidator attemptAccessValidator;
+    private final ResultsAvailabilityChecker resultsAvailabilityChecker;
 
     @Transactional(readOnly = true)
     public TestResultResponseDto getTestResults(Long testId, Long attemptId, Long studentId) {
@@ -41,6 +42,17 @@ public class TestResultsService {
 
         if (!attempt.isFinished()) {
             throw new AccessDeniedException("Test results are not available until the test is completed");
+        }
+
+        if (!resultsAvailabilityChecker.areResultsAvailable(attempt.getTestEntity())) {
+            return TestResultResponseDto.blocked(
+                    attemptId,
+                    testId,
+                    attempt.getTestEntity().getTitle(),
+                    studentId,
+                    attempt.getStartedAt(),
+                    attempt.getFinishedAt(),
+                    attempt.getTestEntity().getEndDate());
         }
 
         List<AssignmentEntity> assignments = assignmentRepository.findByTestEntityIdOrderByOrderNumber(testId);

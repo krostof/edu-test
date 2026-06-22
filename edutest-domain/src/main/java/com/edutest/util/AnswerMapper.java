@@ -93,6 +93,8 @@ public class AnswerMapper {
         response.setMaxPossibleScore(dto.getMaxPossibleScore());
         response.setScorePercentage(dto.getScorePercentage());
         response.setIsFullyGraded(dto.isFullyGraded());
+        response.setResultsAvailable(dto.isResultsAvailable());
+        response.setAvailableAfter(toOffsetDateTime(dto.getAvailableAfter()));
 
         if (dto.getAssignmentResults() != null) {
             List<AssignmentResultResponse> assignmentResults = dto.getAssignmentResults().stream()

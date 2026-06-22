@@ -20,6 +20,8 @@ public class TestResultResponseDto {
     private Float scorePercentage;
     private boolean fullyGraded;
     private List<AssignmentResultDto> assignmentResults;
+    private boolean resultsAvailable;
+    private LocalDateTime availableAfter;
 
     public static TestResultResponseDto create(
             Long attemptId,
@@ -48,6 +50,27 @@ public class TestResultResponseDto {
                 .scorePercentage(percentage)
                 .fullyGraded(fullyGraded)
                 .assignmentResults(assignmentResults)
+                .resultsAvailable(true)
+                .build();
+    }
+
+    public static TestResultResponseDto blocked(
+            Long attemptId,
+            Long testId,
+            String testTitle,
+            Long studentId,
+            LocalDateTime startedAt,
+            LocalDateTime finishedAt,
+            LocalDateTime availableAfter) {
+        return TestResultResponseDto.builder()
+                .attemptId(attemptId)
+                .testId(testId)
+                .testTitle(testTitle)
+                .studentId(studentId)
+                .startedAt(startedAt)
+                .finishedAt(finishedAt)
+                .resultsAvailable(false)
+                .availableAfter(availableAfter)
                 .build();
     }
 }

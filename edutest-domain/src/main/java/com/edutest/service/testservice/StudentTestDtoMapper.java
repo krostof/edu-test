@@ -3,6 +3,8 @@ package com.edutest.service.testservice;
 import com.edutest.dto.StudentTestDto;
 import com.edutest.persistence.entity.test.TestAttemptEntity;
 import com.edutest.persistence.entity.test.TestEntity;
+import com.edutest.service.answer.ResultsAvailabilityChecker;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -13,7 +15,10 @@ import java.time.LocalDateTime;
  * so the caller controls the clock and the result is deterministic.
  */
 @Component
+@RequiredArgsConstructor
 public class StudentTestDtoMapper {
+
+    private final ResultsAvailabilityChecker resultsAvailabilityChecker;
 
     public StudentTestDto toStudentTestDto(TestEntity testEntity, TestAttemptEntity attempt, LocalDateTime now) {
         StudentTestDto dto = new StudentTestDto();
@@ -43,7 +48,9 @@ public class StudentTestDtoMapper {
             dto.setAttemptId(attempt.getId());
             dto.setAttemptStartedAt(attempt.getStartedAt());
             dto.setAttemptFinishedAt(attempt.getFinishedAt());
-            dto.setScore(attempt.getScore());
+            if (resultsAvailabilityChecker.areResultsAvailable(testEntity)) {
+                dto.setScore(attempt.getScore());
+            }
         } else {
             dto.setAttemptStatus("IN_PROGRESS");
             dto.setAttemptId(attempt.getId());
