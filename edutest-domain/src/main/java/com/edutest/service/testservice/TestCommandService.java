@@ -4,6 +4,7 @@ import com.edutest.domain.test.Test;
 import com.edutest.domain.user.User;
 import com.edutest.persistence.entity.test.TestEntity;
 import com.edutest.persistence.entity.user.UserEntity;
+import com.edutest.persistence.repository.TestAttemptJpaRepository;
 import com.edutest.persistence.repository.TestRepository;
 import com.edutest.persistence.repository.UserRepository;
 import com.edutest.util.TestMapper;
@@ -24,6 +25,7 @@ public class TestCommandService {
 
     private final TestRepository testRepository;
     private final UserRepository userRepository;
+    private final TestAttemptJpaRepository testAttemptJpaRepository;
     private final UserMapper userMapper;
     private final TestMapper testMapper;
 
@@ -72,6 +74,29 @@ public class TestCommandService {
 
         TestEntity existingEntity = testRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Test not found with id: " + id));
+
+        boolean hasInProgressAttempts = !testAttemptJpaRepository.findInProgressByTestId(id).isEmpty();
+
+        if (hasInProgressAttempts) {
+            if (startDate != null) {
+                throw new IllegalStateException("Cannot change start date while students are taking the test");
+            }
+            if (endDate != null && endDate.isBefore(existingEntity.getEndDate())) {
+                throw new IllegalStateException("Cannot reduce end date while students are taking the test");
+            }
+            if (timeLimit != null && existingEntity.getTimeLimit() == null) {
+                throw new IllegalStateException("Cannot add a time limit while students are taking the test");
+            }
+            if (timeLimit != null && existingEntity.getTimeLimit() != null && timeLimit < existingEntity.getTimeLimit()) {
+                throw new IllegalStateException("Cannot reduce time limit while students are taking the test");
+            }
+            if (allowNavigation != null) {
+                throw new IllegalStateException("Cannot change navigation settings while students are taking the test");
+            }
+            if (randomizeOrder != null) {
+                throw new IllegalStateException("Cannot change randomization settings while students are taking the test");
+            }
+        }
 
         if (title != null && !title.equals(existingEntity.getTitle())) {
             if (testRepository.existsByTitleAndCreatedBy(title, existingEntity.getCreatedBy())) {

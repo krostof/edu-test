@@ -11,6 +11,7 @@ import com.edutest.domain.test.Test;
 import com.edutest.persistence.entity.assignment.AssignmentEntity;
 import com.edutest.persistence.entity.test.TestEntity;
 import com.edutest.persistence.repository.AssignmentJpaRepository;
+import com.edutest.persistence.repository.TestAttemptJpaRepository;
 import com.edutest.persistence.repository.TestRepository;
 import com.edutest.util.AssignmentEntityMapper;
 import com.edutest.util.TestMapper;
@@ -34,6 +35,7 @@ public class AssignmentCommandService {
     private final TestMapper testMapper;
     private final AssignmentQueryService assignmentQueryService;
     private final AssignmentDomainMapper assignmentDomainMapper;
+    private final TestAttemptJpaRepository testAttemptJpaRepository;
 
     public SingleChoiceAssignment createSingleChoiceAssignment(Long testId, String title, String description,
                                                              Float points, List<ChoiceOption> options) {
@@ -121,8 +123,14 @@ public class AssignmentCommandService {
         log.info("Updating assignment: id={}", id);
 
         Assignment assignment = assignmentQueryService.findById(id);
-        applyCommonUpdates(assignment, title, description, points);
 
+        if (points != null && !points.equals(assignment.getPoints())) {
+            if (!testAttemptJpaRepository.findInProgressByTestId(assignment.getTestId()).isEmpty()) {
+                throw new IllegalStateException("Cannot change assignment points while students are taking the test");
+            }
+        }
+
+        applyCommonUpdates(assignment, title, description, points);
         validateAssignment(assignment);
         Assignment updatedAssignment = persistAssignment(assignment);
 
@@ -139,6 +147,18 @@ public class AssignmentCommandService {
         Assignment assignment = assignmentQueryService.findById(id);
         if (!(assignment instanceof CodingAssignment coding)) {
             throw new IllegalArgumentException("Assignment " + id + " is not a coding assignment");
+        }
+
+        boolean scoringCriteriaChange =
+                (points != null && !points.equals(coding.getPoints())) ||
+                testCases != null ||
+                (timeLimitMs != null && !timeLimitMs.equals(coding.getTimeLimitMs())) ||
+                (memoryLimitMb != null && !memoryLimitMb.equals(coding.getMemoryLimitMb())) ||
+                (allowedLanguages != null && !allowedLanguages.equals(coding.getAllowedLanguages()));
+
+        if (scoringCriteriaChange &&
+                !testAttemptJpaRepository.findInProgressByTestId(coding.getTestId()).isEmpty()) {
+            throw new IllegalStateException("Cannot change scoring criteria while students are taking the test");
         }
 
         applyCommonUpdates(coding, title, description, points);
@@ -195,6 +215,10 @@ public class AssignmentCommandService {
         Test test = getTestById(assignment.getTestId());
         if (test.isActive()) {
             throw new IllegalStateException("Cannot delete assignments from active tests");
+        }
+
+        if (!testAttemptJpaRepository.findInProgressByTestId(assignment.getTestId()).isEmpty()) {
+            throw new IllegalStateException("Cannot delete assignments while students are taking the test");
         }
 
         AssignmentEntity entity = assignmentJpaRepository.findById(id)

@@ -8,6 +8,7 @@ import com.edutest.persistence.entity.test.TestAttemptEntity;
 import com.edutest.persistence.entity.test.TestEntity;
 import com.edutest.persistence.entity.user.UserEntity;
 import com.edutest.persistence.entity.user.UserEntityRole;
+import com.edutest.persistence.repository.TestAttemptJpaRepository;
 import com.edutest.persistence.repository.TestRepository;
 import com.edutest.persistence.repository.UserRepository;
 import com.edutest.util.TestMapper;
@@ -38,6 +39,7 @@ class TestCommandServiceTest {
 
     @Mock private TestRepository testRepository;
     @Mock private UserRepository userRepository;
+    @Mock private TestAttemptJpaRepository testAttemptJpaRepository;
     @Mock private UserMapper userMapper;
     @Mock private TestMapper testMapper;
 
@@ -293,6 +295,121 @@ class TestCommandServiceTest {
             // Then
             assertThat(result).isNotNull();
             verify(testRepository).save(any(TestEntity.class));
+        }
+    }
+
+    @Nested
+    @DisplayName("updateTest with in-progress attempts")
+    class UpdateTestWithInProgressAttemptsTests {
+
+        private TestAttemptEntity inProgressAttempt;
+
+        @BeforeEach
+        void setUpInProgressAttempt() {
+            inProgressAttempt = new TestAttemptEntity();
+            inProgressAttempt.setId(50L);
+
+            testEntity.setStartDate(LocalDateTime.now().minusHours(1));
+            testEntity.setEndDate(LocalDateTime.now().plusHours(2));
+            testEntity.setTimeLimit(60);
+            testEntity.setAllowNavigation(true);
+            testEntity.setRandomizeOrder(false);
+
+            when(testRepository.findById(100L)).thenReturn(Optional.of(testEntity));
+            when(testAttemptJpaRepository.findInProgressByTestId(100L))
+                    .thenReturn(List.of(inProgressAttempt));
+        }
+
+        @org.junit.jupiter.api.Test
+        @DisplayName("Should allow updating title when attempts in progress")
+        void shouldAllowTitleUpdateWhenInProgress() {
+            when(testRepository.existsByTitleAndCreatedBy("New Title", teacherEntity)).thenReturn(false);
+            when(testRepository.save(any(TestEntity.class))).thenReturn(testEntity);
+            when(testMapper.toDomain(testEntity)).thenReturn(testDomain);
+
+            assertThatNoException().isThrownBy(() ->
+                    testCommandService.updateTest(100L, "New Title", null, null, null, null, null, null));
+        }
+
+        @org.junit.jupiter.api.Test
+        @DisplayName("Should allow extending endDate when attempts in progress")
+        void shouldAllowExtendingEndDateWhenInProgress() {
+            LocalDateTime extendedEnd = testEntity.getEndDate().plusDays(1);
+            when(testRepository.save(any(TestEntity.class))).thenReturn(testEntity);
+            when(testMapper.toDomain(testEntity)).thenReturn(testDomain);
+
+            assertThatNoException().isThrownBy(() ->
+                    testCommandService.updateTest(100L, null, null, null, extendedEnd, null, null, null));
+        }
+
+        @org.junit.jupiter.api.Test
+        @DisplayName("Should allow extending timeLimit when attempts in progress")
+        void shouldAllowExtendingTimeLimitWhenInProgress() {
+            when(testRepository.save(any(TestEntity.class))).thenReturn(testEntity);
+            when(testMapper.toDomain(testEntity)).thenReturn(testDomain);
+
+            assertThatNoException().isThrownBy(() ->
+                    testCommandService.updateTest(100L, null, null, null, null, 120, null, null));
+        }
+
+        @org.junit.jupiter.api.Test
+        @DisplayName("Should block changing startDate when attempts in progress")
+        void shouldBlockStartDateChangeWhenInProgress() {
+            LocalDateTime newStart = LocalDateTime.now().plusDays(1);
+
+            assertThatThrownBy(() ->
+                    testCommandService.updateTest(100L, null, null, newStart, null, null, null, null))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("start date");
+        }
+
+        @org.junit.jupiter.api.Test
+        @DisplayName("Should block reducing endDate when attempts in progress")
+        void shouldBlockReducingEndDateWhenInProgress() {
+            LocalDateTime reducedEnd = testEntity.getEndDate().minusHours(1);
+
+            assertThatThrownBy(() ->
+                    testCommandService.updateTest(100L, null, null, null, reducedEnd, null, null, null))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("end date");
+        }
+
+        @org.junit.jupiter.api.Test
+        @DisplayName("Should block reducing timeLimit when attempts in progress")
+        void shouldBlockReducingTimeLimitWhenInProgress() {
+            assertThatThrownBy(() ->
+                    testCommandService.updateTest(100L, null, null, null, null, 30, null, null))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("time limit");
+        }
+
+        @org.junit.jupiter.api.Test
+        @DisplayName("Should block adding timeLimit when there was none and attempts in progress")
+        void shouldBlockAddingTimeLimitWhenNoneExistsAndInProgress() {
+            testEntity.setTimeLimit(null);
+
+            assertThatThrownBy(() ->
+                    testCommandService.updateTest(100L, null, null, null, null, 60, null, null))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("time limit");
+        }
+
+        @org.junit.jupiter.api.Test
+        @DisplayName("Should block changing allowNavigation when attempts in progress")
+        void shouldBlockAllowNavigationChangeWhenInProgress() {
+            assertThatThrownBy(() ->
+                    testCommandService.updateTest(100L, null, null, null, null, null, false, null))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("navigation");
+        }
+
+        @org.junit.jupiter.api.Test
+        @DisplayName("Should block changing randomizeOrder when attempts in progress")
+        void shouldBlockRandomizeOrderChangeWhenInProgress() {
+            assertThatThrownBy(() ->
+                    testCommandService.updateTest(100L, null, null, null, null, null, null, true))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("randomization");
         }
     }
 
