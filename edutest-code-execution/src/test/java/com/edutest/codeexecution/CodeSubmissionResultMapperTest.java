@@ -159,7 +159,6 @@ class CodeSubmissionResultMapperTest {
                 .actualOutput("4")
                 .errorMessage("expected 5")
                 .executionTimeMs(123L)
-                .memoryUsedMb(42)
                 .timedOut(false)
                 .outOfMemory(false)
                 .build();
@@ -175,7 +174,6 @@ class CodeSubmissionResultMapperTest {
         assertThat(entity.getActualOutput()).isEqualTo("4");
         assertThat(entity.getErrorMessage()).isEqualTo("expected 5");
         assertThat(entity.getExecutionTimeMs()).isEqualTo(123L);
-        assertThat(entity.getMemoryUsedMb()).isEqualTo(42);
     }
 
     @Test
@@ -224,13 +222,11 @@ class CodeSubmissionResultMapperTest {
                 .executionStatus(ExecutionStatusEnum.SUCCESS)
                 .testCaseResults(List.of())
                 .maxExecutionTimeMs(1234L)
-                .maxMemoryUsedMb(99)
                 .build();
 
         mapper.apply(submission, assignment, report);
 
         assertThat(submission.getMaxExecutionTimeMs()).isEqualTo(1234L);
-        assertThat(submission.getMaxMemoryUsedMb()).isEqualTo(99);
     }
 
     private static TestCaseEntity newTestCase(Long id) {
@@ -251,7 +247,6 @@ class CodeSubmissionResultMapperTest {
                 .passed(passed)
                 .actualOutput(actualOutput)
                 .executionTimeMs(0L)
-                .memoryUsedMb(0)
                 .build();
     }
 
@@ -263,7 +258,6 @@ class CodeSubmissionResultMapperTest {
                 .executionStatus(execStatus)
                 .testCaseResults(results)
                 .maxExecutionTimeMs(0L)
-                .maxMemoryUsedMb(0)
                 .build();
     }
 }

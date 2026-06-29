@@ -87,7 +87,6 @@ public class DockerCodeExecutionService implements CodeExecutionService {
                             .actualOutput(run.getActualOutput())
                             .passed(run.isPassed())
                             .executionTimeMs(run.getExecutionTimeMs())
-                            .memoryUsedMb(run.getMemoryUsedMb())
                             .errorMessage(run.getErrorMessage())
                             .build();
                 })

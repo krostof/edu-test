@@ -111,7 +111,6 @@ class DockerCodeExecutionServiceTest {
                 .executionStatus(ExecutionStatusEnum.SUCCESS)
                 .testCaseResults(List.of())
                 .maxExecutionTimeMs(0L)
-                .maxMemoryUsedMb(0)
                 .build();
     }
 }

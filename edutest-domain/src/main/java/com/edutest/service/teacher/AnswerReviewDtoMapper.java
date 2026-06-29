@@ -171,7 +171,6 @@ public class AnswerReviewDtoMapper {
                 .actualOutput(result.getActualOutput())
                 .passed(result.getPassed())
                 .executionTimeMs(result.getExecutionTimeMs())
-                .memoryUsedMb(result.getMemoryUsedMb())
                 .errorMessage(result.getErrorMessage())
                 .build();
     }

@@ -60,9 +60,6 @@ public class CodeSubmissionEntity extends BaseEntity {
     @Column(name = "max_execution_time_ms")
     private Long maxExecutionTimeMs;
 
-    @Column(name = "max_memory_used_mb")
-    private Integer maxMemoryUsedMb;
-
     @Column(name = "teacher_feedback", length = 2000)
     private String teacherFeedback;
 

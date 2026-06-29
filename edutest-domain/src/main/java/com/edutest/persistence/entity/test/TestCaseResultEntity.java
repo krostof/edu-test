@@ -33,9 +33,6 @@ public class TestCaseResultEntity extends BaseEntity {
     @Column(name = "execution_time_ms")
     private Long executionTimeMs;
 
-    @Column(name = "memory_used_mb")
-    private Integer memoryUsedMb;
-
     @Column(name = "error_message", length = 1000)
     private String errorMessage;
 }

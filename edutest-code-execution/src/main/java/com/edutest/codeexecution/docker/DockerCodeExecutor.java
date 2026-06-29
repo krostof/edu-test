@@ -11,6 +11,7 @@ import com.edutest.persistence.entity.assignment.coding.TestCaseEntity;
 import com.edutest.persistence.entity.code.CompilationStatusEnum;
 import com.edutest.persistence.entity.code.ExecutionStatusEnum;
 import com.github.dockerjava.api.DockerClient;
+import com.github.dockerjava.api.async.ResultCallback;
 import com.github.dockerjava.api.command.CreateContainerResponse;
 import com.github.dockerjava.api.command.ExecCreateCmdResponse;
 import com.github.dockerjava.api.command.InspectContainerResponse;
@@ -18,7 +19,6 @@ import com.github.dockerjava.api.exception.NotFoundException;
 import com.github.dockerjava.api.model.Frame;
 import com.github.dockerjava.api.model.HostConfig;
 import com.github.dockerjava.api.model.StreamType;
-import com.github.dockerjava.core.command.ExecStartResultCallback;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -86,7 +86,6 @@ public class DockerCodeExecutor {
                             .executionStatus(ExecutionStatusEnum.NOT_EXECUTED)
                             .testCaseResults(List.of())
                             .maxExecutionTimeMs(0L)
-                            .maxMemoryUsedMb(0)
                             .build();
                 }
                 if (compile.exitCode != 0) {
@@ -139,24 +138,16 @@ public class DockerCodeExecutor {
         return response.getId();
     }
 
-    private void writeSourceFile(String containerId, String filename, String sourceCode) throws Exception {
-        // Why base64 + shell arg, not exec stdin or copyArchiveToContainerCmd:
-        //  - copyArchiveToContainerCmd silently no-ops on Docker Desktop / WSL2 when the target
-        //    is a tmpfs mount (file never appears inside the container).
-        //  - exec with stdin pipe hangs: docker-java does not signal EOF on the input stream,
-        //    so `cat > target` blocks until the global timeout (`Potok został zakończony`).
-        //  - base64 chars are URL-safe shell-safe ([A-Za-z0-9+/=]), so embedding them inside
-        //    single quotes is unambiguous and avoids any escaping minefield.
-        //
-        // Run as root because Docker mounts tmpfs at /workspace with default 0755 owned by
-        // root; the container's default user (`nobody`) cannot write there. Compile/run still
-        // execute as nobody — student code itself stays unprivileged.
+    private void writeSourceFile(String containerId, String filename, String sourceCode) {
+        // Kod źródłowy podajemy jako stdin — execInContainer koduje go base64 i wstrzykuje przez pipe
+        // (jedyny punkt kodowania w tej klasie). `cat > target` zapisuje go do tmpfs /workspace.
+        // Uruchamiamy jako root: /workspace jest montowane 0755 jako root; domyślny `nobody` nie zapisze.
+        // Kompilacja/uruchomienie nadal jako nobody — kod studenta pozostaje nieuprzywilejowany.
         String target = WORKSPACE_DIR + "/" + filename;
-        String b64 = Base64.getEncoder().encodeToString(sourceCode.getBytes(StandardCharsets.UTF_8));
         ExecResult result = execInContainer(
                 containerId,
-                new String[]{"sh", "-c", "echo '" + b64 + "' | base64 -d > " + target},
-                null,
+                new String[]{"sh", "-c", "cat > " + target},
+                sourceCode,
                 properties.getGlobalTimeoutMs(),
                 "root");
         if (result.exitCode != 0) {
@@ -171,59 +162,65 @@ public class DockerCodeExecutor {
                                          long perTestTimeoutMs) {
         List<TestCaseRunResult> results = new ArrayList<>();
         long maxExecMs = 0L;
-        int maxMemMb = 0;
-        ExecutionStatusEnum overall = ExecutionStatusEnum.SUCCESS;
 
         for (TestCaseEntity tc : testCases) {
             ExecResult run = execInContainer(containerId, runCommand.getRunCmd(), tc.getInputData(), perTestTimeoutMs);
-
-            boolean timedOut = run.timedOut;
-            boolean oom = run.oomKilled;
-            String stdout = run.stdout;
-            String stderr = run.stderr;
-            int exit = run.exitCode;
-            long execMs = run.durationMs;
-
-            String actualOutput = truncate(stdout, properties.getOutputLimitChars());
-            String errorMessage = null;
-            boolean passed = false;
-
-            if (timedOut) {
-                errorMessage = "Time limit exceeded (" + perTestTimeoutMs + " ms)";
-                if (overall == ExecutionStatusEnum.SUCCESS) overall = ExecutionStatusEnum.TIME_LIMIT_EXCEEDED;
-            } else if (oom) {
-                errorMessage = "Memory limit exceeded";
-                if (overall == ExecutionStatusEnum.SUCCESS) overall = ExecutionStatusEnum.MEMORY_LIMIT_EXCEEDED;
-            } else if (exit != 0) {
-                errorMessage = truncate(stderr.isEmpty() ? "Exit code " + exit : stderr,
-                        properties.getOutputLimitChars());
-                if (overall == ExecutionStatusEnum.SUCCESS) overall = ExecutionStatusEnum.RUNTIME_ERROR;
-            } else {
-                passed = matches(tc.getExpectedOutput(), stdout);
+            TestCaseRunResult result = toRunResult(tc, run, perTestTimeoutMs);
+            results.add(result);
+            if (result.getExecutionTimeMs() > maxExecMs) {
+                maxExecMs = result.getExecutionTimeMs();
             }
-
-            results.add(TestCaseRunResult.builder()
-                    .testCaseId(tc.getId())
-                    .passed(passed)
-                    .actualOutput(actualOutput)
-                    .errorMessage(errorMessage)
-                    .executionTimeMs(execMs)
-                    .memoryUsedMb(0)
-                    .timedOut(timedOut)
-                    .outOfMemory(oom)
-                    .build());
-
-            if (execMs > maxExecMs) maxExecMs = execMs;
         }
 
         return ExecutionReport.builder()
                 .compilationStatus(runCommand.requiresCompilation()
                         ? CompilationStatusEnum.SUCCESS : CompilationStatusEnum.NOT_COMPILED)
-                .executionStatus(overall)
+                .executionStatus(overallStatus(results))
                 .testCaseResults(results)
                 .maxExecutionTimeMs(maxExecMs)
-                .maxMemoryUsedMb(maxMemMb)
                 .build();
+    }
+
+    private TestCaseRunResult toRunResult(TestCaseEntity tc, ExecResult run, long perTestTimeoutMs) {
+        String actualOutput = truncate(run.stdout, properties.getOutputLimitChars());
+        String errorMessage = null;
+        boolean passed = false;
+
+        if (run.timedOut) {
+            errorMessage = "Time limit exceeded (" + perTestTimeoutMs + " ms)";
+        } else if (run.oomKilled) {
+            errorMessage = "Memory limit exceeded";
+        } else if (run.exitCode != 0) {
+            errorMessage = truncate(run.stderr.isEmpty() ? "Exit code " + run.exitCode : run.stderr,
+                    properties.getOutputLimitChars());
+        } else {
+            passed = matches(tc.getExpectedOutput(), run.stdout);
+        }
+
+        return TestCaseRunResult.builder()
+                .testCaseId(tc.getId())
+                .passed(passed)
+                .actualOutput(actualOutput)
+                .errorMessage(errorMessage)
+                .executionTimeMs(run.durationMs)
+                .timedOut(run.timedOut)
+                .outOfMemory(run.oomKilled)
+                .build();
+    }
+
+    private static ExecutionStatusEnum overallStatus(List<TestCaseRunResult> results) {
+        for (TestCaseRunResult r : results) {
+            if (r.isTimedOut()) {
+                return ExecutionStatusEnum.TIME_LIMIT_EXCEEDED;
+            }
+            if (r.isOutOfMemory()) {
+                return ExecutionStatusEnum.MEMORY_LIMIT_EXCEEDED;
+            }
+            if (!r.isPassed() && r.getErrorMessage() != null) {
+                return ExecutionStatusEnum.RUNTIME_ERROR;
+            }
+        }
+        return ExecutionStatusEnum.SUCCESS;
     }
 
     private ExecResult execInContainer(String containerId, String[] cmd, String stdin, long timeoutMs) {
@@ -232,16 +229,13 @@ public class DockerCodeExecutor {
 
     private ExecResult execInContainer(String containerId, String[] cmd, String stdin, long timeoutMs,
                                        String userOverride) {
-        // docker-java's stdin pipe (withStdIn) doesn't close on stream exhaustion, so any
-        // process that calls input()/read() blocks forever waiting for EOF. Wrap the command
-        // in a shell pipe instead — the in-container shell closes the pipe properly when
-        // base64 -d finishes, giving the runner a clean EOF.
-        String[] effectiveCmd = cmd;
-        if (stdin != null) {
-            String b64 = Base64.getEncoder().encodeToString(stdin.getBytes(StandardCharsets.UTF_8));
-            String shellCmd = "echo '" + b64 + "' | base64 -d | " + joinForShell(cmd);
-            effectiveCmd = new String[]{"sh", "-c", shellCmd};
-        }
+        long limitSeconds = Math.max(1, (timeoutMs + 999) / 1000);
+        String runPart = "timeout -s KILL " + limitSeconds + " " + joinForShell(cmd);
+        String shellCmd = stdin != null
+                ? "echo '" + Base64.getEncoder().encodeToString(stdin.getBytes(StandardCharsets.UTF_8))
+                  + "' | base64 -d | " + runPart
+                : runPart;
+        String[] effectiveCmd = new String[]{"sh", "-c", shellCmd};
 
         var execCmd = dockerClient.execCreateCmd(containerId)
                 .withCmd(effectiveCmd)
@@ -255,12 +249,7 @@ public class DockerCodeExecutor {
         ByteArrayOutputStream stdout = new ByteArrayOutputStream();
         ByteArrayOutputStream stderr = new ByteArrayOutputStream();
 
-        long start = System.currentTimeMillis();
-        boolean finished;
-        boolean timedOut = false;
-        boolean oom = false;
-
-        ExecStartResultCallback callback = new ExecStartResultCallback(stdout, stderr) {
+        ResultCallback.Adapter<Frame> callback = new ResultCallback.Adapter<>() {
             @Override
             public void onNext(Frame frame) {
                 try {
@@ -274,16 +263,12 @@ public class DockerCodeExecutor {
             }
         };
 
+        long start = System.currentTimeMillis();
+        boolean finished;
         try {
-            dockerClient.execStartCmd(exec.getId())
-                    .exec(callback);
-
-            finished = callback.awaitCompletion(timeoutMs, TimeUnit.MILLISECONDS);
+            dockerClient.execStartCmd(exec.getId()).exec(callback);
+            finished = callback.awaitCompletion(timeoutMs + 5_000, TimeUnit.MILLISECONDS);
             if (!finished) {
-                timedOut = true;
-                // Closing the callback closes the response stream; the daemon then SIGKILLs
-                // the exec process. We deliberately do NOT kill the container itself —
-                // subsequent test cases need it to keep running.
                 try {
                     callback.close();
                 } catch (Exception ignore) {
@@ -292,19 +277,18 @@ public class DockerCodeExecutor {
         } catch (Exception e) {
             return new ExecResult(stdout.toString(StandardCharsets.UTF_8),
                     stderr.toString(StandardCharsets.UTF_8),
-                    -1, System.currentTimeMillis() - start, false, false);
+                    -1, System.currentTimeMillis() - start, true, false);
         }
 
         long duration = System.currentTimeMillis() - start;
-        Long exitCode = null;
 
-        if (!timedOut) {
-            try {
-                exitCode = dockerClient.inspectExecCmd(exec.getId()).exec().getExitCodeLong();
-            } catch (Exception ignore) {
-            }
+        Long exitCode = null;
+        try {
+            exitCode = dockerClient.inspectExecCmd(exec.getId()).exec().getExitCodeLong();
+        } catch (Exception ignore) {
         }
 
+        boolean oom = false;
         try {
             InspectContainerResponse.ContainerState state =
                     dockerClient.inspectContainerCmd(containerId).exec().getState();
@@ -314,11 +298,13 @@ public class DockerCodeExecutor {
         } catch (Exception ignore) {
         }
 
-        return new ExecResult(
-                stdout.toString(StandardCharsets.UTF_8),
+        int code = exitCode != null ? exitCode.intValue() : -1;
+        boolean timedOut = !finished
+                || (!oom && code != 0 && duration >= limitSeconds * 1000L);
+
+        return new ExecResult(stdout.toString(StandardCharsets.UTF_8),
                 stderr.toString(StandardCharsets.UTF_8),
-                exitCode != null ? exitCode.intValue() : -1,
-                duration, timedOut, oom);
+                code, duration, timedOut, oom);
     }
 
     private void removeContainer(String containerId) {
@@ -341,7 +327,6 @@ public class DockerCodeExecutor {
         return s.length() <= max ? s : s.substring(0, max);
     }
 
-    /** POSIX-shell-quote each arg and join with spaces — preserves whitespace inside args. */
     private static String joinForShell(String[] cmd) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < cmd.length; i++) {

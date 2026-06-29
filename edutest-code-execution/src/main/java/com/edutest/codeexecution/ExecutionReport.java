@@ -16,7 +16,6 @@ public class ExecutionReport {
     private final ExecutionStatusEnum executionStatus;
     private final List<TestCaseRunResult> testCaseResults;
     private final Long maxExecutionTimeMs;
-    private final Integer maxMemoryUsedMb;
 
     public static ExecutionReport systemError(String message) {
         return ExecutionReport.builder()
@@ -25,7 +24,6 @@ public class ExecutionReport {
                 .compilationError(message)
                 .testCaseResults(List.of())
                 .maxExecutionTimeMs(0L)
-                .maxMemoryUsedMb(0)
                 .build();
     }
 
@@ -36,7 +34,6 @@ public class ExecutionReport {
                 .executionStatus(ExecutionStatusEnum.NOT_EXECUTED)
                 .testCaseResults(List.of())
                 .maxExecutionTimeMs(0L)
-                .maxMemoryUsedMb(0)
                 .build();
     }
 }

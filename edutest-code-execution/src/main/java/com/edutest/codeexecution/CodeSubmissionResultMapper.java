@@ -22,7 +22,6 @@ public class CodeSubmissionResultMapper {
         submission.setCompilationError(report.getCompilationError());
         submission.setExecutionStatus(report.getExecutionStatus());
         submission.setMaxExecutionTimeMs(report.getMaxExecutionTimeMs());
-        submission.setMaxMemoryUsedMb(report.getMaxMemoryUsedMb());
 
         Map<Long, TestCaseEntity> testCasesById = new HashMap<>();
         for (TestCaseEntity tc : assignment.getTestCases()) {
@@ -43,7 +42,6 @@ public class CodeSubmissionResultMapper {
                     .actualOutput(run.getActualOutput())
                     .passed(run.isPassed())
                     .executionTimeMs(run.getExecutionTimeMs())
-                    .memoryUsedMb(run.getMemoryUsedMb())
                     .errorMessage(run.getErrorMessage())
                     .build();
             resultEntities.add(entity);

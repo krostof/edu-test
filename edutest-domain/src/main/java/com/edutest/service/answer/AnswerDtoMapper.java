@@ -87,8 +87,7 @@ public class AnswerDtoMapper {
                 .testCaseId(result.getTestCase() != null ? result.getTestCase().getId() : null)
                 .isPublic(isPublic)
                 .passed(result.getPassed())
-                .executionTimeMs(result.getExecutionTimeMs())
-                .memoryUsedMb(result.getMemoryUsedMb());
+                .executionTimeMs(result.getExecutionTimeMs());
 
         // Hidden test cases: don't reveal IO data or detailed errors to the student.
         if (isPublic) {

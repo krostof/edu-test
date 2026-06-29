@@ -14,6 +14,5 @@ public class TestCaseResultDto {
     private String actualOutput;
     private Boolean passed;
     private Long executionTimeMs;
-    private Integer memoryUsedMb;
     private String errorMessage;
 }
