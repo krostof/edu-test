@@ -173,7 +173,6 @@ public class AuthController implements AuthenticationApi {
 
     @Override
     public ResponseEntity<MessageResponse> forgotPassword(ForgotPasswordRequest forgotPasswordRequest) {
-        // Always returns 200 to prevent enumeration of registered emails.
         passwordResetService.requestReset(forgotPasswordRequest.getEmail());
         return ResponseEntity.ok(new MessageResponse()
                 .message("Jeśli podany adres jest zarejestrowany, wysłaliśmy link do resetu hasła."));
