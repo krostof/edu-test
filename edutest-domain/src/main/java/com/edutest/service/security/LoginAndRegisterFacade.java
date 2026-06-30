@@ -4,7 +4,7 @@ import com.edutest.api.model.UserSecurity;
 import com.edutest.persistence.entity.user.UserEntity;
 import com.edutest.persistence.entity.user.UserEntityRole;
 import com.edutest.persistence.repository.UserRepository;
-import lombok.RequiredArgsConstructor;
+import lombok.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,11 +27,6 @@ public class LoginAndRegisterFacade {
                 .map(this::mapToUserSecurity);
     }
 
-    public Optional<UserSecurity> findUserByEmail(String email) {
-        return userRepository.findByEmail(email)
-                .map(this::mapToUserSecurity);
-    }
-
     public UserSecurity registerUser(RegisterRequest request) {
         if (userRepository.existsByUsername(request.getUsername())) {
             throw new IllegalArgumentException("Username already exists");
@@ -48,7 +43,6 @@ public class LoginAndRegisterFacade {
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setFirstName(request.getFirstName());
         user.setLastName(request.getLastName());
-        // Support both single role (backwards compatible) and multiple roles
         if (request.getRoles() != null && !request.getRoles().isEmpty()) {
             request.getRoles().forEach(user::addRole);
         } else if (request.getRole() != null) {
@@ -63,12 +57,7 @@ public class LoginAndRegisterFacade {
         return mapToUserSecurity(savedUser);
     }
 
-    public boolean validatePassword(String rawPassword, String encodedPassword) {
-        return passwordEncoder.matches(rawPassword, encodedPassword);
-    }
-
     private UserSecurity mapToUserSecurity(UserEntity entity) {
-        // Get the primary role for backwards compatibility with API
         UserEntityRole primaryRole = entity.getRole();
 
         UserSecurity security = new UserSecurity()
@@ -86,7 +75,6 @@ public class LoginAndRegisterFacade {
                 .updatedAt(entity.getUpdatedAt() != null ?
                     entity.getUpdatedAt().atOffset(java.time.ZoneOffset.UTC) : null);
 
-        // Store all roles as a list for multi-role support
         if (entity.getRoles() != null) {
             List<com.edutest.api.model.UserRole> rolesList = entity.getRoles().stream()
                     .map(this::toUserRole)
@@ -108,10 +96,10 @@ public class LoginAndRegisterFacade {
         };
     }
 
-    @lombok.Data
-    @lombok.Builder
-    @lombok.NoArgsConstructor
-    @lombok.AllArgsConstructor
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     public static class RegisterRequest {
         private String username;
         private String email;
