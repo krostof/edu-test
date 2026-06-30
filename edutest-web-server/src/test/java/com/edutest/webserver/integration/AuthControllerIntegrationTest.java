@@ -340,11 +340,11 @@ class AuthControllerIntegrationTest extends BaseIntegrationTest {
                     .orElseThrow(() -> new AssertionError("No activation token found for user " + generatedUsername))
                     .getToken();
 
-            // Activate account with a new password
+            // Activate account with a new password (min 8 chars)
             String activateJson = String.format("""
                 {
                     "token": "%s",
-                    "newPassword": "secret1"
+                    "newPassword": "Secret1!"
                 }
                 """, activationToken);
 
@@ -358,7 +358,7 @@ class AuthControllerIntegrationTest extends BaseIntegrationTest {
             String loginAfterActivation = String.format("""
                 {
                     "username": "%s",
-                    "password": "secret1"
+                    "password": "Secret1!"
                 }
                 """, generatedUsername);
 

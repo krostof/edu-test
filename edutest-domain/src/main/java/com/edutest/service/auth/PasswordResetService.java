@@ -7,6 +7,7 @@ import com.edutest.persistence.entity.user.UserEntity;
 import com.edutest.persistence.repository.PasswordResetTokenJpaRepository;
 import com.edutest.persistence.repository.UserRepository;
 import com.edutest.service.email.EmailService;
+import com.edutest.service.security.PasswordPolicyValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -85,9 +86,7 @@ public class PasswordResetService {
 
     @Transactional
     public void completeReset(String token, String newPassword) {
-        if (newPassword == null || newPassword.length() < 6) {
-            throw new IllegalArgumentException("Password must be at least 6 characters");
-        }
+        PasswordPolicyValidator.validate(newPassword);
 
         PasswordResetTokenEntity entity = tokenRepository.findByToken(token)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid reset token"));

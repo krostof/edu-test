@@ -217,6 +217,39 @@ class UserAdministrationServiceTest {
     }
 
     @Nested
+    @DisplayName("activateUser")
+    class ActivateUser {
+
+        @Test
+        @DisplayName("Rejects activation of an account that never completed activation (no password)")
+        void rejectsActivationWithoutPassword() {
+            student.setPassword(null);
+            student.setIsActive(false);
+            when(userRepository.findById(2L)).thenReturn(Optional.of(student));
+
+            assertThatThrownBy(() -> userAdministrationService.activateUser(2L))
+                    .isInstanceOf(IllegalArgumentException.class);
+
+            verify(userRepository, never()).save(any(UserEntity.class));
+        }
+
+        @Test
+        @DisplayName("Activates an account that already has a password")
+        void activatesAccountWithPassword() {
+            student.setPassword("ENCODED");
+            student.setIsActive(false);
+            when(userRepository.findById(2L)).thenReturn(Optional.of(student));
+            when(userRepository.save(student)).thenReturn(student);
+            when(userMapper.toUserProfile(student)).thenReturn(new UserProfile());
+
+            userAdministrationService.activateUser(2L);
+
+            assertThat(student.getIsActive()).isTrue();
+            verify(userRepository).save(student);
+        }
+    }
+
+    @Nested
     @DisplayName("batchDeleteUsers tests")
     class BatchDeleteUsersTests {
 

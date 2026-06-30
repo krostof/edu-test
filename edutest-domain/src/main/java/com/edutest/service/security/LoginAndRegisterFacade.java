@@ -40,6 +40,8 @@ public class LoginAndRegisterFacade {
             throw new IllegalArgumentException("Email already exists");
         }
 
+        PasswordPolicyValidator.validate(request.getPassword());
+
         UserEntity user = new UserEntity();
         user.setUsername(request.getUsername());
         user.setEmail(request.getEmail());

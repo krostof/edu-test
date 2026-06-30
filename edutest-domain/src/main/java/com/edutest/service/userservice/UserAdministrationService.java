@@ -93,6 +93,11 @@ public class UserAdministrationService {
         UserEntity user = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found with id: " + userId));
 
+        if (user.getPassword() == null || user.getPassword().isBlank()) {
+            throw new IllegalArgumentException(
+                    "Cannot activate an account that has not completed activation (no password set)");
+        }
+
         user.setIsActive(true);
         UserEntity savedUser = userRepository.save(user);
         log.info("User {} activated successfully", userId);

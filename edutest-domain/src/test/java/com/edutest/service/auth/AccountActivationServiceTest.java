@@ -78,9 +78,9 @@ class AccountActivationServiceTest {
                 .token("abc").user(u).type(TokenType.ACTIVATION)
                 .expiresAt(LocalDateTime.now().plusDays(1)).build();
         when(tokenRepository.findByToken("abc")).thenReturn(Optional.of(t));
-        when(passwordEncoder.encode("secret1")).thenReturn("ENC");
+        when(passwordEncoder.encode("Secret1!")).thenReturn("ENC");
 
-        service.completeActivation("abc", "secret1");
+        service.completeActivation("abc", "Secret1!");
 
         assertThat(u.getPassword()).isEqualTo("ENC");
         assertThat(u.getIsActive()).isTrue();
@@ -101,7 +101,7 @@ class AccountActivationServiceTest {
                 .expiresAt(LocalDateTime.now().plusDays(1)).build();
         when(tokenRepository.findByToken("abc")).thenReturn(Optional.of(t));
 
-        assertThatThrownBy(() -> service.completeActivation("abc", "secret1"))
+        assertThatThrownBy(() -> service.completeActivation("abc", "Secret1!"))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }
