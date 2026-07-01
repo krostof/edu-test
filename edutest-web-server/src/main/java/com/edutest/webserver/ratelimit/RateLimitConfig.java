@@ -30,8 +30,9 @@ public class RateLimitConfig implements WebMvcConfigurer {
         registry.addInterceptor(new RateLimitInterceptor("run-status", rateLimitService, objectMapper))
                 .addPathPatterns("/api/tests/*/attempts/*/answers/*/run-status");
 
-        // Brute-force protection on auth endpoints
-        registry.addInterceptor(new RateLimitInterceptor("login", rateLimitService, objectMapper))
+        // Loose per-IP guard on login (anonymous → keyed by IP). Tight per-account
+        // brute-force limit is enforced inside AuthController.login (needs the username).
+        registry.addInterceptor(new RateLimitInterceptor("login-ip", rateLimitService, objectMapper))
                 .addPathPatterns("/api/auth/login");
 
         registry.addInterceptor(new RateLimitInterceptor("forgot-password", rateLimitService, objectMapper))

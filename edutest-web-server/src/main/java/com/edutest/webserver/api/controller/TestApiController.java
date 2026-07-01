@@ -42,6 +42,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
+import org.springframework.core.task.TaskRejectedException;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -347,12 +348,15 @@ public class TestApiController implements TestsApi {
         log.info("Triggering async submit: testId={}, attemptId={}, studentId={}",
                 testId, attemptId, currentUser.getId());
 
-        // Pre-flight ownership/state check on the request thread, so 403/404/409
-        // come back as proper HTTP errors instead of being buried in the async job.
         testSubmissionService.assertSubmittable(testId, attemptId, currentUser.getId());
 
         submitJobRegistry.markPending(attemptId);
-        asyncTestSubmissionService.executeAsync(testId, attemptId, currentUser.getId());
+        try {
+            asyncTestSubmissionService.executeAsync(testId, attemptId, currentUser.getId());
+        } catch (TaskRejectedException e) {
+            submitJobRegistry.markFailed(attemptId,
+                    "Serwer jest chwilowo przeciążony — Twoje odpowiedzi są zapisane, wyślij test ponownie za chwilę.");
+        }
 
         SubmitStatusDto status = submitJobRegistry.getStatus(attemptId);
         return ResponseEntity.accepted().body(answerMapper.toApiSubmitStatus(status));

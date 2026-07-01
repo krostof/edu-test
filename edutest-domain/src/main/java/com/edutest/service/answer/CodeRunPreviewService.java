@@ -10,6 +10,7 @@ import com.edutest.service.codeexecution.AsyncCodeRunService;
 import com.edutest.service.codeexecution.CodeRunJobRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.task.TaskRejectedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -49,7 +50,12 @@ public class CodeRunPreviewService {
 
         Long submissionId = submission.getId();
         runJobRegistry.markPending(submissionId);
-        asyncCodeRunService.executeAsync(submissionId);
+        try {
+            asyncCodeRunService.executeAsync(submissionId);
+        } catch (TaskRejectedException e) {
+            runJobRegistry.markFailed(submissionId,
+                    "Serwer jest chwilowo przeciążony — spróbuj uruchomić testy ponownie za chwilę.");
+        }
 
         return runJobRegistry.getStatus(submissionId);
     }

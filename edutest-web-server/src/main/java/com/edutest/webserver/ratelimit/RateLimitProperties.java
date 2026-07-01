@@ -35,8 +35,12 @@ public class RateLimitProperties {
         r.put("run-code", new Rule(10, 60));
         // Polling status — relatively cheap but should still cap
         r.put("run-status", new Rule(120, 60));
-        // Brute-force protection
+        // Brute-force protection, keyed per ACCOUNT (consumed in AuthController.login).
+        // A whole classroom behind one NAT IP is unaffected by this.
         r.put("login", new Rule(5, 60));
+        // Loose per-IP guard (interceptor, IP-keyed) — coarse anti-DoS only. High enough
+        // that a shared school/NAT IP with a full class is not throttled.
+        r.put("login-ip", new Rule(100, 60));
         // Email spam protection
         r.put("forgot-password", new Rule(3, 60));
         // Account creation spam

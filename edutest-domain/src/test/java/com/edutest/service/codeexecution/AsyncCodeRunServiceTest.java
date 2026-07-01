@@ -4,7 +4,6 @@ import com.edutest.dto.AnswerDto;
 import com.edutest.persistence.entity.assignment.coding.CodingAssignmentEntity;
 import com.edutest.persistence.entity.assignment.coding.TestCaseEntity;
 import com.edutest.persistence.entity.code.CodeSubmissionEntity;
-import com.edutest.persistence.repository.CodeSubmissionJpaRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,7 +29,7 @@ class AsyncCodeRunServiceTest {
     private CodeExecutionService codeExecutionService;
 
     @Mock
-    private CodeSubmissionJpaRepository submissionRepository;
+    private PreviewSubmissionLoader submissionLoader;
 
     @InjectMocks
     private AsyncCodeRunService asyncCodeRunService;
@@ -41,7 +40,7 @@ class AsyncCodeRunServiceTest {
     void setUp() {
         // Use real registry — its behavior is exercised through this service
         registry = new CodeRunJobRegistry();
-        asyncCodeRunService = new AsyncCodeRunService(codeExecutionService, submissionRepository, registry);
+        asyncCodeRunService = new AsyncCodeRunService(codeExecutionService, submissionLoader, registry);
     }
 
     @Test
@@ -64,7 +63,7 @@ class AsyncCodeRunServiceTest {
                 .testCasesTotal(3)
                 .build();
 
-        when(submissionRepository.findById(42L)).thenReturn(Optional.of(submission));
+        when(submissionLoader.loadInitialized(42L)).thenReturn(Optional.of(submission));
         when(codeExecutionService.runPreview(submission)).thenReturn(preview);
 
         registry.markPending(42L);
@@ -77,7 +76,7 @@ class AsyncCodeRunServiceTest {
     @Test
     @DisplayName("Submission not found → marks FAILED with descriptive message")
     void submissionNotFound() {
-        when(submissionRepository.findById(99L)).thenReturn(Optional.empty());
+        when(submissionLoader.loadInitialized(99L)).thenReturn(Optional.empty());
 
         registry.markPending(99L);
         asyncCodeRunService.executeAsync(99L);
@@ -97,7 +96,7 @@ class AsyncCodeRunServiceTest {
                 .build();
         setId(submission, 7L);
 
-        when(submissionRepository.findById(7L)).thenReturn(Optional.of(submission));
+        when(submissionLoader.loadInitialized(7L)).thenReturn(Optional.of(submission));
         when(codeExecutionService.runPreview(submission))
                 .thenThrow(new RuntimeException("Image pull failed"));
 
@@ -116,7 +115,7 @@ class AsyncCodeRunServiceTest {
         CodeSubmissionEntity submission = CodeSubmissionEntity.builder().assignment(assignment).build();
         setId(submission, 8L);
 
-        when(submissionRepository.findById(8L)).thenReturn(Optional.of(submission));
+        when(submissionLoader.loadInitialized(8L)).thenReturn(Optional.of(submission));
         when(codeExecutionService.runPreview(submission))
                 .thenThrow(new RuntimeException((String) null));
 

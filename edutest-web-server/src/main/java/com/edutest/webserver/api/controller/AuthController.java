@@ -26,6 +26,7 @@ import com.edutest.service.auth.RefreshTokenService;
 import com.edutest.service.security.LoginAndRegisterFacade;
 import com.edutest.service.security.UserProfileMapper;
 import com.edutest.util.UserMapper;
+import com.edutest.webserver.ratelimit.RateLimitService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -53,6 +54,7 @@ public class AuthController implements AuthenticationApi {
     private final UserMapper userMapper;
     private final PasswordResetService passwordResetService;
     private final AccountActivationService accountActivationService;
+    private final RateLimitService rateLimitService;
 
     @Value("${app.jwtExpirationMs:86400000}")
     private long jwtExpirationMs;
@@ -66,7 +68,8 @@ public class AuthController implements AuthenticationApi {
             RefreshTokenService refreshTokenService,
             UserMapper userMapper,
             PasswordResetService passwordResetService,
-            AccountActivationService accountActivationService) {
+            AccountActivationService accountActivationService,
+            RateLimitService rateLimitService) {
         this.authenticationManager = authenticationManager;
         this.tokenProvider = tokenProvider;
         this.loginAndRegisterFacade = loginAndRegisterFacade;
@@ -76,11 +79,20 @@ public class AuthController implements AuthenticationApi {
         this.userMapper = userMapper;
         this.passwordResetService = passwordResetService;
         this.accountActivationService = accountActivationService;
+        this.rateLimitService = rateLimitService;
     }
 
     @Override
     public ResponseEntity<LoginResponse> login(LoginRequest loginRequest) {
         log.info("Login attempt for username: {}", loginRequest.getUsername());
+
+        RateLimitService.ConsumeResult limit =
+                rateLimitService.tryConsume("login", "account:" + loginRequest.getUsername());
+        if (!limit.allowed()) {
+            return ResponseEntity.status(429)
+                    .header("Retry-After", String.valueOf(limit.retryAfterSeconds()))
+                    .build();
+        }
 
         Optional<UserEntity> byUsername = userRepository.findByUsername(loginRequest.getUsername());
 
